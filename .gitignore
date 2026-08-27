@@ -1,0 +1,24 @@
+# Contains live DB credentials + SMTP password - never goes into git history.
+# Each environment (local XAMPP, live server) keeps its own copy on disk.
+config.php
+
+# 550MB of product photos. Deployed to the server once, separately (not via
+# git) - see the deploy guide. Keep the folder itself tracked so a fresh
+# clone still has somewhere for uploads to land; ignore only its contents.
+uploads/*
+!uploads/.gitkeep
+
+# State file written by the (disabled) FTP-Deploy-Action - regenerated, not
+# something to version.
+.ftp-deploy-sync-state.json
+
+# Unrelated local Claude Code project marker that happens to sit in this
+# folder - not part of the website.
+dantrading/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+update_db_theme.php

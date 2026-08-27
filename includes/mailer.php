@@ -1,0 +1,169 @@
+<?php
+/**
+ * Simple SMTP mailer — no external dependencies.
+ * Falls back to PHP mail() if SMTP_HOST is not configured.
+ */
+function send_email(string $to, string $to_name, string $subject, string $html_body): bool {
+    if (SMTP_HOST) {
+        return _smtp_send($to, $to_name, $subject, $html_body);
+    }
+    // PHP mail() fallback
+    $headers  = "MIME-Version: 1.0\r\n";
+    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+    $headers .= "From: " . SMTP_FROM_NAME . " <" . SMTP_FROM . ">\r\n";
+    return mail($to, $subject, $html_body, $headers);
+}
+
+function _smtp_send(string $to, string $to_name, string $subject, string $html_body): bool {
+    $host = SMTP_HOST;
+    $port = SMTP_PORT;
+    $user = SMTP_USER;
+    $pass = SMTP_PASS;
+    $from = SMTP_FROM;
+    $from_name = SMTP_FROM_NAME;
+
+    // Build raw message
+    $boundary = md5(uniqid());
+    $date = date('r');
+    $msg_id = '<' . uniqid() . '@' . (parse_url('http://' . $host, PHP_URL_HOST) ?? 'mail') . '>';
+
+    $raw  = "Date: $date\r\n";
+    $raw .= "Message-ID: $msg_id\r\n";
+    $raw .= "From: =?UTF-8?B?" . base64_encode($from_name) . "?= <$from>\r\n";
+    $raw .= "To: =?UTF-8?B?" . base64_encode($to_name) . "?= <$to>\r\n";
+    $raw .= "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n";
+    $raw .= "MIME-Version: 1.0\r\n";
+    $raw .= "Content-Type: text/html; charset=UTF-8\r\n";
+    $raw .= "Content-Transfer-Encoding: base64\r\n\r\n";
+    $raw .= chunk_split(base64_encode($html_body));
+
+    // Use TLS (port 587) or SSL (port 465)
+    $context = stream_context_create(['ssl' => [
+        'verify_peer' => false,
+        'verify_peer_name' => false,
+        'allow_self_signed' => true,
+    ]]);
+
+    $prefix = ($port == 465) ? 'ssl://' : '';
+    $conn = @stream_socket_client("{$prefix}{$host}:{$port}", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
+    if (!$conn) return false;
+
+    $read = function() use ($conn) { return fgets($conn, 512); };
+    $write = function(string $cmd) use ($conn) { fwrite($conn, $cmd . "\r\n"); };
+
+    $read(); // 220 greeting
+
+    // EHLO
+    $write("EHLO " . gethostname());
+    $caps = '';
+    while (($line = $read()) !== false) {
+        $caps .= $line;
+        if ($line[3] === ' ') break; // last line of EHLO response
+    }
+
+    // STARTTLS for port 587
+    if ($port == 587) {
+        $write("STARTTLS");
+        $read();
+        stream_socket_enable_crypto($conn, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
+        $write("EHLO " . gethostname());
+        while (($line = $read()) !== false) {
+            if ($line[3] === ' ') break;
+        }
+    }
+
+    // AUTH LOGIN
+    $write("AUTH LOGIN");
+    $read();
+    $write(base64_encode($user));
+    $read();
+    $write(base64_encode($pass));
+    $resp = $read();
+    if (strpos($resp, '235') === false) { fclose($conn); return false; }
+
+    // Send envelope
+    $write("MAIL FROM:<$from>");
+    $read();
+    $write("RCPT TO:<$to>");
+    $read();
+    $write("DATA");
+    $read();
+    $write($raw . "\r\n.");
+    $resp = $read();
+    $write("QUIT");
+    fclose($conn);
+
+    return strpos($resp, '250') !== false;
+}
+
+function email_order_admin(int $order_id, array $order, array $items): void {
+    $subject = "New Order #$order_id — " . SITE_TITLE;
+    $body = _order_email_html($order_id, $order, $items, true);
+    if (!empty(EMAIL)) {
+        send_email(EMAIL, 'Admin', $subject, $body);
+    }
+    if (!empty(ORDER_CC_EMAIL) && ORDER_CC_EMAIL !== EMAIL) {
+        send_email(ORDER_CC_EMAIL, 'Order CC', $subject, $body);
+    }
+}
+
+function email_order_customer(int $order_id, array $order, array $items): void {
+    $subject = "Your Order #$order_id — " . SITE_TITLE;
+    $body = _order_email_html($order_id, $order, $items, false);
+    send_email($order['customer_email'], $order['customer_name'], $subject, $body);
+}
+
+function _order_email_html(int $order_id, array $order, array $items, bool $is_admin): string {
+    $title = SITE_TITLE;
+    $currency = CURRENCY;
+    $note = $is_admin
+        ? "<p style='color:#555;'>A new order has been placed. Please review it in your dashboard.</p>"
+        : "<p style='color:#555;'>Thank you for your order! We'll be in touch shortly.</p>";
+
+    $rows = '';
+    foreach ($items as $item) {
+        $code_cell = !empty($item['product']['item_code'])
+            ? "<span style='display:block;font-family:monospace;font-size:11px;color:#1e3a8a;'>" . htmlspecialchars($item['product']['item_code']) . "</span>"
+            : '';
+        $rows .= "<tr>
+            <td style='padding:8px 12px;border-bottom:1px solid #eee;'>" . htmlspecialchars($item['product']['name']) . $code_cell . "</td>
+            <td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:center;'>" . $item['qty'] . "</td>
+            <td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:right;'>{$currency}" . number_format($item['price'] * $item['qty'], 2) . "</td>
+        </tr>";
+    }
+
+    return "<!DOCTYPE html><html><body style='font-family:sans-serif;background:#f5f5f5;margin:0;padding:20px;'>
+    <div style='max-width:600px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);'>
+        <div style='background:#1e3a8a;padding:24px 32px;'>
+            <h1 style='color:#fff;margin:0;font-size:22px;'>{$title}</h1>
+            <p style='color:#8fbc8f;margin:4px 0 0;font-size:14px;'>Order Confirmation — #{$order_id}</p>
+        </div>
+        <div style='padding:32px;'>
+            {$note}
+            <h3 style='color:#1e3a8a;margin-top:24px;'>Customer Details</h3>
+            <table style='width:100%;font-size:14px;color:#333;border-collapse:collapse;'>
+                <tr><td style='padding:4px 0;color:#888;width:140px;'>Name</td><td>" . htmlspecialchars($order['customer_name']) . "</td></tr>
+                <tr><td style='padding:4px 0;color:#888;'>Email</td><td>" . htmlspecialchars($order['customer_email']) . "</td></tr>
+                <tr><td style='padding:4px 0;color:#888;'>Phone</td><td>" . htmlspecialchars($order['customer_phone']) . "</td></tr>
+                <tr><td style='padding:4px 0;color:#888;'>Address</td><td>" . nl2br(htmlspecialchars($order['address'])) . "</td></tr>
+                <tr><td style='padding:4px 0;color:#888;'>Payment</td><td>" . ucfirst($order['payment']) . "</td></tr>
+            </table>
+            <h3 style='color:#1e3a8a;margin-top:24px;'>Order Items</h3>
+            <table style='width:100%;border-collapse:collapse;font-size:14px;'>
+                <thead><tr style='background:#f0f4ff;'>
+                    <th style='padding:8px 12px;text-align:left;color:#1e3a8a;'>Product</th>
+                    <th style='padding:8px 12px;text-align:center;color:#1e3a8a;'>Qty</th>
+                    <th style='padding:8px 12px;text-align:right;color:#1e3a8a;'>Total</th>
+                </tr></thead>
+                <tbody>{$rows}</tbody>
+                <tfoot><tr>
+                    <td colspan='2' style='padding:12px;text-align:right;font-weight:bold;color:#1e3a8a;'>Order Total:</td>
+                    <td style='padding:12px;text-align:right;font-weight:bold;color:#1e3a8a;font-size:16px;'>{$currency}" . number_format($order['total_amount'], 2) . "</td>
+                </tr></tfoot>
+            </table>
+        </div>
+        <div style='background:#f9f9f9;padding:16px 32px;text-align:center;font-size:12px;color:#aaa;'>
+            &copy; " . date('Y') . " {$title}. All rights reserved.
+        </div>
+    </div></body></html>";
+}

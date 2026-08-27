@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Product Detail View - AutoPro Yellow</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f2f20d",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#181811",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white transition-colors duration-200">
+<!-- Top Navigation Bar -->
+<header class="border-b border-solid border-slate-200 dark:border-[#393928] bg-background-light dark:bg-background-dark sticky top-0 z-50">
+<div class="max-w-[1280px] mx-auto px-4 lg:px-10 flex items-center justify-between h-16">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3">
+<div class="text-primary size-8 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl">bolt</span>
+</div>
+<h2 class="text-xl font-extrabold tracking-tight">AUTOPRO <span class="text-primary">YELLOW</span></h2>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-semibold hover:text-primary transition-colors" href="#">Performance</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors text-primary border-b-2 border-primary" href="#">Lighting</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors" href="#">Interior</a>
+<a class="text-sm font-semibold hover:text-primary transition-colors" href="#">Exterior</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="bg-slate-100 dark:bg-[#393928] border-none rounded-lg pl-10 pr-4 py-2 text-sm w-64 focus:ring-2 focus:ring-primary" placeholder="Search accessories..." type="text"/>
+</div>
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-[#393928] rounded-lg relative">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="absolute top-1 right-1 bg-primary text-black text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">2</span>
+</button>
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-[#393928] rounded-lg">
+<span class="material-symbols-outlined">person</span>
+</button>
+</div>
+</div>
+</header>
+<main class="max-w-[1280px] mx-auto px-4 lg:px-10 py-6">
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-[#baba9c] mb-8">
+<a class="hover:text-primary transition-colors" href="#">Home</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Lighting</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-slate-900 dark:text-white font-medium">LED Headlight Kits</span>
+</nav>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<!-- Left Column: Image Gallery -->
+<div class="lg:col-span-7 space-y-4">
+<div class="aspect-square bg-slate-200 dark:bg-[#2a2a1a] rounded-xl overflow-hidden group relative">
+<div class="absolute top-4 left-4 bg-primary text-black px-3 py-1 text-xs font-bold rounded shadow-lg uppercase tracking-wider">Top Rated</div>
+<img alt="Main product view" class="w-full h-full object-cover" data-alt="Professional studio shot of high-end LED headlight bulbs with cooling fans" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9cEsv-Wo8T6KmlbGIh7tKAGUS-komF_CEeyxJ5ZUERqiW-bjeblT4O7cQ3YqTTMg4eVLFb96b63lX34nMGSz_A_-Cr78ldr5gQrrenT4da9fISdQQ0JeRjJVi1Jjl3-_G1g9PB7rAx1qd_tDAqaZDofs6vAEfBCbhQnV439t7kD-RW9FNLC-FDme1e1D_zReFX6qd8QQT1o_2TIihOdBE2XuRU3TNy7LLGmdUmaN6HvWg-E1vX9fX75394jtF0VsFacyfBxpTcOrf"/>
+</div>
+<div class="grid grid-cols-5 gap-4">
+<div class="aspect-square rounded-lg border-2 border-primary overflow-hidden cursor-pointer">
+<img alt="Thumbnail 1" class="w-full h-full object-cover" data-alt="Close up of LED headlight bulb diode" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkKfK9oqILy6ZVJc6Ibew8MRzE_aDa37v3qj6thZx9HFtKVpzRMsA_U4h5-yDLJL2DoPvflQl6mZCZ2U8bEQpnMdjW2v_295ciz0bZzT1c97EbXfbOGtw57cP_iDHQLcwC60-kQgts--rioyGtdsCIdbd8p6XlfW_FZDmK3VHU7RNHL9WEDOE5tCdAhiRmPCqvn43sUpqoHQDm4w-eH-YxwAHsKDCaVTJ5j-c5FQFfR5tdQQnE7StTBZ6hYHyBVadCSwHTuUsy4aBt"/>
+</div>
+<div class="aspect-square rounded-lg hover:border-primary border-2 border-transparent overflow-hidden cursor-pointer transition-all">
+<img alt="Thumbnail 2" class="w-full h-full object-cover" data-alt="Car headlights glowing bright white at night" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUVQWKtCOP2Dmy1EhZKMi6rh7NDgUO8KxObPxTynhcvEZpU_g53jp3sm_hInMYmKP_L0gtnsKdVel755LfmiqHY4AFttKHl6p7vnhNEN5_kGQ33zWEaLwnDNysLfms2XMrIznG2rBlagV3QMBzhIYg9Px1oceeGOKV5YzVU3SUmtVEP5izohMd5HJQ-9ldVpgfppH_-iwd3FJMrIeNy_NsGLyMbjwxL1WNELICmJYMro4fzkzwjAbO6TBwiRSjmNajtl6rFpXffYBr"/>
+</div>
+<div class="aspect-square rounded-lg hover:border-primary border-2 border-transparent overflow-hidden cursor-pointer transition-all">
+<img alt="Thumbnail 3" class="w-full h-full object-cover" data-alt="Technical drawing of headlight installation" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaiDEZpX9j2QSaNOYTM-bGIDS_TZ7bVwhKUOlSV7ME-XUh4lZ1TYJkQOEENtz-RSNxTPRatFZwwc7d6x7CHWx-_ZHErz231c9giESAGYMI-I1DThZCtHbnFeeGZnxKMOk1YjbmfDnYM1TYSKXSQbjaF4YWcQpwlRzQoMSQCPJ1I_XXHIbYShpnygjPyYZQNpb7BWsBTnz61QDYArwvCr55HeQzcrsRvfe0lgcTFa6bJ-mocBczb6uBNj1iv0XtZVKkEI3mZmTePF88"/>
+</div>
+<div class="aspect-square rounded-lg hover:border-primary border-2 border-transparent overflow-hidden cursor-pointer transition-all">
+<div class="w-full h-full bg-slate-800 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-3xl">play_circle</span>
+</div>
+</div>
+<div class="aspect-square rounded-lg hover:border-primary border-2 border-transparent overflow-hidden cursor-pointer transition-all relative">
+<img alt="Thumbnail 4" class="w-full h-full object-cover opacity-50" data-alt="Packaging box for LED headlight kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcnmFZ3w5kaWStwpzlcjliyjSlu4xd0X0lSKUu_vvhxnk_dAEZfBdTMRL5yRMxrItFwbN1lwMToJP0LFXElHESxikA87eqdrDfJBKLEdZp1IyP_WbbYQqEarOs5W-8kKMVLoFHU9r7fRmMprrI2PiCpONWR0-1yZHk6npeHI4898xpfbeQXmRhtTUOZSwKinW5YfTHeDtvSI9u4DIzEdbrjakJRMO9cw56-zyxOQd3OpG7UL6sVifm1TUUrILqv27vh0jZeneGSFuX"/>
+<div class="absolute inset-0 flex items-center justify-center font-bold text-lg">+4</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Product Info & Actions -->
+<div class="lg:col-span-5 flex flex-col">
+<div class="mb-2">
+<span class="text-primary font-bold text-sm tracking-widest uppercase">Ultra Series</span>
+</div>
+<h1 class="text-4xl font-extrabold mb-4 leading-tight">UltraBright X-100 LED Headlight Conversion Kit</h1>
+<div class="flex items-center gap-4 mb-6">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined fill-icon text-xl">star</span>
+<span class="material-symbols-outlined fill-icon text-xl">star</span>
+<span class="material-symbols-outlined fill-icon text-xl">star</span>
+<span class="material-symbols-outlined fill-icon text-xl">star</span>
+<span class="material-symbols-outlined text-xl">star_half</span>
+</div>
+<span class="text-slate-500 dark:text-[#baba9c] text-sm">(1,240 Reviews)</span>
+<span class="h-4 w-px bg-slate-300 dark:bg-[#393928]"></span>
+<span class="text-green-500 font-bold text-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">inventory_2</span> In Stock
+                    </span>
+</div>
+<div class="mb-8">
+<div class="flex items-end gap-3">
+<span class="text-4xl font-black">$189.99</span>
+<span class="text-xl text-slate-400 line-through mb-1">$245.00</span>
+<span class="bg-red-500/10 text-red-500 px-2 py-0.5 rounded text-sm font-bold mb-1">-22%</span>
+</div>
+<p class="text-sm text-slate-500 dark:text-[#baba9c] mt-2 italic">Free shipping on orders over $150</p>
+</div>
+<!-- Compatibility Checker Card -->
+<div class="bg-slate-100 dark:bg-[#2a2a1a] rounded-xl p-6 border border-slate-200 dark:border-[#393928] mb-8">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary">directions_car</span>
+<h3 class="font-bold text-lg uppercase tracking-tight">Check Fitment</h3>
+</div>
+<div class="grid grid-cols-2 gap-3 mb-4">
+<select class="bg-white dark:bg-[#393928] border-slate-300 dark:border-none rounded-lg text-sm focus:ring-primary focus:border-primary">
+<option>Year</option>
+<option>2024</option>
+<option>2023</option>
+<option>2022</option>
+</select>
+<select class="bg-white dark:bg-[#393928] border-slate-300 dark:border-none rounded-lg text-sm focus:ring-primary focus:border-primary">
+<option>Make</option>
+<option>Ford</option>
+<option>Toyota</option>
+<option>Honda</option>
+</select>
+<select class="bg-white dark:bg-[#393928] border-slate-300 dark:border-none rounded-lg text-sm focus:ring-primary focus:border-primary col-span-2">
+<option>Model</option>
+<option>F-150</option>
+<option>Mustang</option>
+<option>Explorer</option>
+</select>
+</div>
+<div class="p-3 bg-green-500/10 border border-green-500/20 rounded-lg flex items-center gap-3">
+<span class="material-symbols-outlined text-green-500">check_circle</span>
+<p class="text-sm text-green-600 dark:text-green-400 font-medium">This fits your 2022 Ford F-150</p>
+</div>
+</div>
+<!-- Add to Cart -->
+<div class="flex gap-4 mb-10">
+<div class="flex items-center bg-slate-100 dark:bg-[#393928] rounded-lg">
+<button class="px-4 py-2 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm">remove</span>
+</button>
+<span class="px-2 font-bold">1</span>
+<button class="px-4 py-2 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm">add</span>
+</button>
+</div>
+<button class="flex-1 bg-primary hover:bg-yellow-400 text-black font-black text-lg py-4 rounded-lg flex items-center justify-center gap-3 transition-all transform active:scale-95 shadow-xl shadow-primary/20">
+<span class="material-symbols-outlined">shopping_bag</span>
+                        ADD TO CART
+                    </button>
+</div>
+<!-- Trust Points -->
+<div class="grid grid-cols-2 gap-4 border-t border-slate-200 dark:border-[#393928] pt-8">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400">verified</span>
+<div class="text-xs">
+<p class="font-bold">2-Year Warranty</p>
+<p class="text-slate-500">Full replacement cover</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400">local_shipping</span>
+<div class="text-xs">
+<p class="font-bold">Fast Delivery</p>
+<p class="text-slate-500">Ships in 24 hours</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Details & Reviews Sections -->
+<div class="mt-20">
+<div class="flex border-b border-slate-200 dark:border-[#393928] mb-10 overflow-x-auto">
+<button class="px-8 py-4 border-b-2 border-primary text-primary font-bold whitespace-nowrap">Specifications</button>
+<button class="px-8 py-4 text-slate-500 dark:text-[#baba9c] hover:text-white font-bold transition-colors whitespace-nowrap">Installation Guide</button>
+<button class="px-8 py-4 text-slate-500 dark:text-[#baba9c] hover:text-white font-bold transition-colors whitespace-nowrap">Customer Reviews (1,240)</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+<div>
+<h3 class="text-2xl font-bold mb-6">Technical Specs</h3>
+<div class="space-y-4">
+<div class="flex justify-between py-3 border-b border-slate-100 dark:border-[#2a2a1a]">
+<span class="text-slate-500 dark:text-[#baba9c]">Luminous Flux</span>
+<span class="font-bold">12,000 LM Per Pair</span>
+</div>
+<div class="flex justify-between py-3 border-b border-slate-100 dark:border-[#2a2a1a]">
+<span class="text-slate-500 dark:text-[#baba9c]">Color Temperature</span>
+<span class="font-bold">6500K Cool White</span>
+</div>
+<div class="flex justify-between py-3 border-b border-slate-100 dark:border-[#2a2a1a]">
+<span class="text-slate-500 dark:text-[#baba9c]">Lifespan</span>
+<span class="font-bold">50,000+ Hours</span>
+</div>
+<div class="flex justify-between py-3 border-b border-slate-100 dark:border-[#2a2a1a]">
+<span class="text-slate-500 dark:text-[#baba9c]">Operating Voltage</span>
+<span class="font-bold">DC 9-32V</span>
+</div>
+<div class="flex justify-between py-3 border-b border-slate-100 dark:border-[#2a2a1a]">
+<span class="text-slate-500 dark:text-[#baba9c]">Waterproof Rating</span>
+<span class="font-bold">IP68 Certified</span>
+</div>
+</div>
+</div>
+<div class="bg-slate-100 dark:bg-[#2a2a1a] p-8 rounded-xl">
+<h3 class="text-2xl font-bold mb-4">Key Features</h3>
+<ul class="space-y-4">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary mt-1">check</span>
+<p><span class="font-bold">Superior Visibility:</span> 300% brighter than standard halogen lamps for safer night driving.</p>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary mt-1">check</span>
+<p><span class="font-bold">Easy 10-Min Install:</span> True plug-and-play design, no tools or modification required.</p>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary mt-1">check</span>
+<p><span class="font-bold">Advanced Cooling:</span> 12,000 RPM high-speed silent fan for maximum heat dissipation.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Customer Reviews Section -->
+<section class="mt-20 border-t border-slate-200 dark:border-[#393928] pt-16">
+<h2 class="text-3xl font-black mb-10">Customer Reviews</h2>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<div class="lg:col-span-4 bg-slate-100 dark:bg-[#2a2a1a] p-8 rounded-xl h-fit">
+<div class="text-center mb-8">
+<p class="text-6xl font-black text-primary mb-2">4.8</p>
+<div class="flex justify-center gap-1 text-primary mb-2">
+<span class="material-symbols-outlined fill-icon">star</span>
+<span class="material-symbols-outlined fill-icon">star</span>
+<span class="material-symbols-outlined fill-icon">star</span>
+<span class="material-symbols-outlined fill-icon">star</span>
+<span class="material-symbols-outlined fill-icon">star</span>
+</div>
+<p class="text-slate-500 dark:text-[#baba9c] text-sm uppercase font-bold tracking-widest">Global Rating</p>
+</div>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<span class="w-4 font-bold">5</span>
+<div class="flex-1 h-3 bg-slate-200 dark:bg-[#393928] rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 82%"></div>
+</div>
+<span class="w-10 text-right text-sm">82%</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-4 font-bold">4</span>
+<div class="flex-1 h-3 bg-slate-200 dark:bg-[#393928] rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 12%"></div>
+</div>
+<span class="w-10 text-right text-sm">12%</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-4 font-bold">3</span>
+<div class="flex-1 h-3 bg-slate-200 dark:bg-[#393928] rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 4%"></div>
+</div>
+<span class="w-10 text-right text-sm">4%</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-4 font-bold">2</span>
+<div class="flex-1 h-3 bg-slate-200 dark:bg-[#393928] rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 1%"></div>
+</div>
+<span class="w-10 text-right text-sm">1%</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-4 font-bold">1</span>
+<div class="flex-1 h-3 bg-slate-200 dark:bg-[#393928] rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 1%"></div>
+</div>
+<span class="w-10 text-right text-sm">1%</span>
+</div>
+</div>
+<button class="w-full mt-8 border-2 border-slate-300 dark:border-[#393928] hover:border-primary py-3 rounded-lg font-bold transition-all">Write a Review</button>
+</div>
+<div class="lg:col-span-8 space-y-10">
+<div class="border-b border-slate-100 dark:border-[#2a2a1a] pb-8">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center font-bold">JD</div>
+<div>
+<p class="font-bold">John D.</p>
+<div class="flex gap-0.5 text-primary text-xs">
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+</div>
+</div>
+</div>
+<span class="text-slate-500 text-sm">Oct 24, 2023</span>
+</div>
+<h4 class="font-bold mb-2">Literal Night and Day Difference!</h4>
+<p class="text-slate-600 dark:text-slate-400 mb-4">Installed these on my F-150 and the difference is incredible. The beam pattern is sharp and doesn't blind oncoming traffic. Installation took less than 15 minutes as advertised. Highly recommend for anyone still on stock halogens.</p>
+<div class="flex gap-4">
+<img alt="Customer Photo" class="w-20 h-20 rounded-lg object-cover" data-alt="Customer's car with bright LED lights at night" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQaOrKQMb1xotHzXX-jlWs2_YkL5X7nqYVg-z1WKeWVXo9EpDAF01e83IyrUG_1f6aotxsbLcqK3bEs1w1udWsSkkdwA6rHyYvax9bhr3EEpY6b1TZSV6WPvxFbUu0OioVf8nh8S438ej4Uz7jDSQDCsuLu9QKdY_U8HlwMUDteU0Yak4KCZGMEL0-gIH_UPs9NpdkCmpQGEetWIg0ph91mtMcQa-ewPW8ssWZbhLJWoI1kbkpT2SOcncZtj2sQzdMQb5ImV6tU1Ze"/>
+</div>
+</div>
+<div class="border-b border-slate-100 dark:border-[#2a2a1a] pb-8">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center font-bold">MS</div>
+<div>
+<p class="font-bold">Mike S.</p>
+<div class="flex gap-0.5 text-primary text-xs">
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined fill-icon text-xs">star</span>
+<span class="material-symbols-outlined text-xs">star</span>
+</div>
+</div>
+</div>
+<span class="text-slate-500 text-sm">Sep 12, 2023</span>
+</div>
+<h4 class="font-bold mb-2">Great value, very bright</h4>
+<p class="text-slate-600 dark:text-slate-400 mb-4">Very impressed with the quality. The fans are super quiet, can't even hear them when the engine is idling. Shipping was fast too.</p>
+</div>
+<button class="text-primary font-bold flex items-center gap-2 hover:translate-x-1 transition-transform">
+                        SEE ALL REVIEWS <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-slate-100 dark:bg-[#11110b] mt-32 py-16 border-t border-slate-200 dark:border-[#393928]">
+<div class="max-w-[1280px] mx-auto px-4 lg:px-10 grid grid-cols-1 md:grid-cols-4 gap-12">
+<div class="col-span-1 md:col-span-1">
+<div class="flex items-center gap-3 mb-6">
+<div class="text-primary size-6 flex items-center justify-center">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<h2 class="text-lg font-black tracking-tight uppercase">AUTOPRO <span class="text-primary">YELLOW</span></h2>
+</div>
+<p class="text-slate-500 dark:text-[#baba9c] text-sm mb-6 leading-relaxed">The premier destination for premium performance car accessories. Quality you can trust, speed you can feel.</p>
+<div class="flex gap-4">
+<a class="p-2 bg-slate-200 dark:bg-[#2a2a1a] rounded-lg hover:text-primary" href="#"><span class="material-symbols-outlined text-xl">share</span></a>
+<a class="p-2 bg-slate-200 dark:bg-[#2a2a1a] rounded-lg hover:text-primary" href="#"><span class="material-symbols-outlined text-xl">camera</span></a>
+<a class="p-2 bg-slate-200 dark:bg-[#2a2a1a] rounded-lg hover:text-primary" href="#"><span class="material-symbols-outlined text-xl">mail</span></a>
+</div>
+</div>
+<div>
+<h4 class="font-bold mb-6 uppercase tracking-wider text-xs text-primary">Shop</h4>
+<ul class="space-y-4 text-sm text-slate-500 dark:text-[#baba9c]">
+<li><a class="hover:text-white transition-colors" href="#">Performance Parts</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Lighting Solutions</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Interior Accessories</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Exterior Styling</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-6 uppercase tracking-wider text-xs text-primary">Support</h4>
+<ul class="space-y-4 text-sm text-slate-500 dark:text-[#baba9c]">
+<li><a class="hover:text-white transition-colors" href="#">Shipping Info</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Returns &amp; Exchanges</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Installation Guides</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Track Your Order</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-6 uppercase tracking-wider text-xs text-primary">Newsletter</h4>
+<p class="text-sm text-slate-500 dark:text-[#baba9c] mb-4">Subscribe for exclusive offers and gear.</p>
+<div class="flex">
+<input class="bg-slate-200 dark:bg-[#2a2a1a] border-none rounded-l-lg text-sm w-full px-4 py-2 focus:ring-primary" placeholder="Email" type="text"/>
+<button class="bg-primary text-black font-bold px-4 py-2 rounded-r-lg"><span class="material-symbols-outlined text-sm">send</span></button>
+</div>
+</div>
+</div>
+<div class="max-w-[1280px] mx-auto px-4 lg:px-10 mt-16 pt-8 border-t border-slate-200 dark:border-[#2a2a1a] flex flex-col md:flex-row justify-between text-xs text-slate-500">
+<p>© 2024 AutoPro Yellow. All rights reserved.</p>
+<div class="flex gap-6 mt-4 md:mt-0">
+<a class="hover:text-white" href="#">Privacy Policy</a>
+<a class="hover:text-white" href="#">Terms of Service</a>
+<a class="hover:text-white" href="#">Cookie Settings</a>
+</div>
+</div>
+</footer>
+</body></html>

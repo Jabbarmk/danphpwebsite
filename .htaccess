@@ -1,0 +1,128 @@
+# ============================================================================
+#  Dan Trading - URL rewriting, hardening and caching
+#  Works unchanged on local XAMPP (/dan/) and on the live server (site root).
+# ============================================================================
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# --------------------------------------------------------------------------
+#  Force HTTPS on the live server. Skipped on localhost so XAMPP still works.
+#  The X-Forwarded-Proto check keeps it from looping behind a proxy / CDN.
+# --------------------------------------------------------------------------
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTP_HOST} !^localhost [NC]
+RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# --------------------------------------------------------------------------
+#  Never execute PHP that was uploaded through the product / slider forms.
+#  The upload code filters by extension, but this is the backstop that turns
+#  a bypass into a harmless 403 instead of a remote shell.
+#
+#  This MUST stay above the extension-hiding rules: otherwise /uploads/x.php
+#  is first redirected to /uploads/x, then mapped back to x.php and run.
+#  The second pattern blocks that extensionless back door directly.
+# --------------------------------------------------------------------------
+RewriteRule ^uploads/.*\.(php|php[0-9]|phtml|phps|phar|pl|py|cgi|sh|htaccess)$ - [F,NC,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^uploads/ - [F,NC,L]
+
+# --------------------------------------------------------------------------
+#  Hide the .php extension
+#
+#  Only GET requests are redirected. A 301 on a POST makes the browser resend
+#  it as a GET and throw away the form body, which would break the cart,
+#  checkout, login and every dashboard form - so POSTs are left alone and are
+#  served directly by the rule further down.
+# --------------------------------------------------------------------------
+
+# /path/index.php  ->  /path/
+RewriteCond %{REQUEST_METHOD} GET
+RewriteCond %{THE_REQUEST} \s/+(.*?)index\.php[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# /page.php  ->  /page   (query string is carried over automatically)
+RewriteCond %{REQUEST_METHOD} GET
+RewriteCond %{THE_REQUEST} \s/+(.*?)\.php[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# /page  ->  /page.php internally, but only when that file really exists
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.+?)/?$ $1.php [L]
+</IfModule>
+
+# --------------------------------------------------------------------------
+#  Block direct access to files that should never be served
+# --------------------------------------------------------------------------
+<FilesMatch "\.(sql|bak|log|ini|yml|yaml|json|md|txt|sh|dist|old|orig|save|swp)$">
+    Require all denied
+</FilesMatch>
+
+# ...but robots.txt is meant to be public
+<Files "robots.txt">
+    Require all granted
+</Files>
+
+# Dotfiles: .htaccess, .env, .git*, the FTP deploy state file, etc.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# One-time admin-password-recovery script. It resets the admin login to a
+# hardcoded password with no auth check of its own, so leaving it reachable
+# over HTTP would let anyone take over the dashboard. Run it over SSH
+# (`php reset_admin.php`) if you ever need it again; comment this block out
+# temporarily if SSH isn't available.
+<Files "reset_admin.php">
+    Require all denied
+</Files>
+
+<IfModule mod_headers.c>
+    # Stop browsers guessing a different content type than we sent
+    Header always set X-Content-Type-Options "nosniff"
+    # Disallow framing, so the site can't be used in a clickjacking overlay
+    Header always set X-Frame-Options "SAMEORIGIN"
+    # Don't leak full URLs (order ids, search terms) to third-party sites
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Nothing here uses these, so switch them off
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    # Hide the PHP version from response headers
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
+# --------------------------------------------------------------------------
+#  Caching and compression. Both are wrapped in IfModule, so they simply do
+#  nothing if the module isn't loaded (mod_deflate/mod_expires are off in the
+#  default XAMPP build but are on at Hostinger).
+# --------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg  "access plus 1 year"
+    ExpiresByType image/png   "access plus 1 year"
+    ExpiresByType image/webp  "access plus 1 year"
+    ExpiresByType image/gif   "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css    "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
+
+# Keep PHP errors off the page on the live server; config.php also sets this,
+# but this catches failures that happen before config.php is reached.
+<IfModule mod_php.c>
+    php_flag display_errors off
+</IfModule>

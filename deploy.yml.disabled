@@ -1,0 +1,35 @@
+# DISABLED - kept for reference only.
+#
+# This file was never actually wired up: GitHub Actions only runs workflows
+# that live under .github/workflows/, and this one sat at the repo root, so
+# it has never executed regardless of whether FTP secrets were ever added.
+#
+# Deploys now go through `git pull` on the server (see dantrading/ folder +
+# hPanel Git, or SSH) instead of pushing the whole repo over FTP on every
+# push to main. Restore this by moving it to .github/workflows/deploy.yml
+# only if you deliberately want to go back to FTP-based deploys.
+name: Deploy to FTP Server
+
+on:
+  push:
+    branches:
+      - main   # Change if your branch is different
+
+jobs:
+  ftp-deploy:
+    name: FTP Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to FTP Server
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          local-dir: ./
+          server-dir: /public_html/

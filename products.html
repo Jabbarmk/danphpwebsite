@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Product Catalog Browse - AutoGear</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f2f20d",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#181811",
+                        "surface-dark": "#24241a",
+                        "border-dark": "#393928",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Manrope', sans-serif;
+            --checkbox-tick-svg: url('data:image/svg+xml,%3csvg viewBox=%270 0 16 16%27 fill=%27rgb(24,24,17)%27 xmlns=%27http://www.w3.org/2000/svg%27%3e%3cpath d=%27M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z%27/%3e%3c/svg%3e');
+        }
+        .form-checkbox:checked {
+            background-image: var(--checkbox-tick-svg);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="border-b border-solid border-slate-200 dark:border-border-dark bg-white dark:bg-background-dark sticky top-0 z-50">
+<div class="max-w-[1440px] mx-auto px-6 h-20 flex items-center justify-between gap-8">
+<!-- Logo & Search -->
+<div class="flex items-center gap-12 flex-1">
+<div class="flex items-center gap-2">
+<div class="size-8 bg-primary rounded flex items-center justify-center text-background-dark">
+<span class="material-symbols-outlined font-bold">directions_car</span>
+</div>
+<h1 class="text-xl font-extrabold tracking-tight">AutoGear</h1>
+</div>
+<div class="hidden md:flex flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#baba9c]">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg border-slate-200 dark:border-none bg-slate-100 dark:bg-surface-dark focus:ring-2 focus:ring-primary text-sm outline-none transition-all dark:placeholder-[#baba9c]" placeholder="Search for steering wheels, lights, mats..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Nav Links & Profile -->
+<div class="flex items-center gap-6">
+<nav class="hidden lg:flex items-center gap-8 text-sm font-semibold">
+<a class="hover:text-primary transition-colors" href="#">Shop</a>
+<a class="hover:text-primary transition-colors" href="#">My Garage</a>
+<a class="hover:text-primary transition-colors" href="#">Deals</a>
+<a class="hover:text-primary transition-colors" href="#">Support</a>
+</nav>
+<div class="flex items-center gap-3 border-l border-slate-200 dark:border-border-dark pl-6">
+<button class="relative p-2 hover:bg-slate-100 dark:hover:bg-surface-dark rounded-full transition-colors">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="absolute top-1 right-1 size-4 bg-primary text-background-dark text-[10px] font-bold rounded-full flex items-center justify-center">3</span>
+</button>
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-surface-dark rounded-full transition-colors">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<div class="size-9 rounded-full bg-slate-200 dark:bg-surface-dark overflow-hidden ml-2 cursor-pointer border-2 border-transparent hover:border-primary transition-all">
+<img class="w-full h-full object-cover" data-alt="User profile avatar smiling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-UVpT57nVMCom3BpPkZBqee_CuOO8q5vv9TUHjPJ-4kYS-RUbCTiMu4p8751f3JHKH9Ak7Yt4pSGeEyAEY2CxyPUh1keuZKVLhh_1da5-NhZijsk-x_klYUzjYzt7wXRGcZcG408JcBbAGyskDHn_t90sVjR8i_FNGyiG2ek9H1emJlkodfmLV7YxQa2a7CcylkonOlJhAcrqiccsyo2KCwM5uSwLllHYhI4gi5odXUrea-5vbk0C110IpL0J0ppXbNyale6XgJcr"/>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-[1440px] mx-auto px-6 py-6">
+<!-- Breadcrumbs -->
+<div class="flex items-center gap-2 text-sm text-slate-500 dark:text-[#baba9c] mb-8">
+<a class="hover:text-primary flex items-center gap-1" href="#"><span class="material-symbols-outlined text-base">home</span>Home</a>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<a class="hover:text-primary" href="#">Accessories</a>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="text-slate-900 dark:text-white font-medium">Exterior Parts</span>
+</div>
+<div class="flex gap-8">
+<!-- Sidebar Filters -->
+<aside class="w-64 shrink-0 hidden lg:block">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-lg font-bold">Filters</h2>
+<button class="text-xs font-bold text-primary uppercase tracking-wider">Reset All</button>
+</div>
+<div class="space-y-8">
+<!-- Car Make -->
+<div>
+<button class="flex items-center justify-between w-full mb-4 group">
+<span class="font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">minor_crash</span>Car Make</span>
+<span class="material-symbols-outlined">expand_more</span>
+</button>
+<div class="space-y-3">
+<label class="flex items-center gap-3 cursor-pointer group">
+<input checked="" class="form-checkbox size-5 rounded border-slate-300 dark:border-border-dark bg-transparent text-primary focus:ring-offset-0 focus:ring-primary" type="checkbox"/>
+<span class="text-sm group-hover:text-primary transition-colors">Toyota</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-checkbox size-5 rounded border-slate-300 dark:border-border-dark bg-transparent text-primary focus:ring-offset-0 focus:ring-primary" type="checkbox"/>
+<span class="text-sm group-hover:text-primary transition-colors">Ford</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-checkbox size-5 rounded border-slate-300 dark:border-border-dark bg-transparent text-primary focus:ring-offset-0 focus:ring-primary" type="checkbox"/>
+<span class="text-sm group-hover:text-primary transition-colors">Honda</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-checkbox size-5 rounded border-slate-300 dark:border-border-dark bg-transparent text-primary focus:ring-offset-0 focus:ring-primary" type="checkbox"/>
+<span class="text-sm group-hover:text-primary transition-colors">BMW</span>
+</label>
+</div>
+</div>
+<!-- Price Range -->
+<div>
+<span class="font-bold flex items-center gap-2 mb-6"><span class="material-symbols-outlined text-primary">payments</span>Price Range</span>
+<div class="px-2">
+<div class="h-1.5 w-full bg-slate-200 dark:bg-border-dark rounded-full relative">
+<div class="absolute inset-y-0 left-[20%] right-[30%] bg-primary rounded-full"></div>
+<div class="absolute top-1/2 -translate-y-1/2 left-[20%] size-5 bg-white border-2 border-primary rounded-full shadow-lg cursor-pointer"></div>
+<div class="absolute top-1/2 -translate-y-1/2 right-[30%] size-5 bg-white border-2 border-primary rounded-full shadow-lg cursor-pointer"></div>
+</div>
+<div class="flex justify-between mt-4 text-xs font-bold">
+<span>$0</span>
+<span>$1,000+</span>
+</div>
+</div>
+</div>
+<!-- Accessory Type -->
+<div>
+<span class="font-bold flex items-center gap-2 mb-4"><span class="material-symbols-outlined text-primary">category</span>Category</span>
+<div class="space-y-1">
+<a class="block px-3 py-2 rounded-lg bg-primary/10 text-primary text-sm font-semibold" href="#">Exterior Styling</a>
+<a class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-dark text-sm transition-colors" href="#">Lighting &amp; LED</a>
+<a class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-dark text-sm transition-colors" href="#">Wheel Accessories</a>
+<a class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-dark text-sm transition-colors" href="#">Performance Parts</a>
+</div>
+</div>
+<!-- Year -->
+<div>
+<span class="font-bold flex items-center gap-2 mb-4"><span class="material-symbols-outlined text-primary">calendar_month</span>Manufacturing Year</span>
+<select class="w-full bg-slate-100 dark:bg-surface-dark border-none rounded-lg text-sm focus:ring-2 focus:ring-primary h-11">
+<option>All Years</option>
+<option>2024</option>
+<option>2023</option>
+<option>2022</option>
+</select>
+</div>
+</div>
+</aside>
+<!-- Product Grid Area -->
+<div class="flex-1">
+<!-- Sorting & Info -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+<div>
+<h2 class="text-2xl font-extrabold">Exterior Styling</h2>
+<p class="text-sm text-slate-500 dark:text-[#baba9c] mt-1">Showing 1-12 of 248 products</p>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-sm font-medium whitespace-nowrap">Sort by:</span>
+<select class="bg-slate-100 dark:bg-surface-dark border-none rounded-lg text-sm focus:ring-2 focus:ring-primary h-10 min-w-[160px]">
+<option>Newest Arrivals</option>
+<option>Price: Low to High</option>
+<option>Price: High to Low</option>
+<option>Top Rated</option>
+</select>
+</div>
+</div>
+<!-- Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+<!-- Product Card 1 -->
+<div class="group bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark overflow-hidden flex flex-col hover:border-primary transition-all duration-300">
+<div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-[#1f1f15]">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Carbon fiber car rear spoiler wing" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCs5FO7OzE8SL4OAHoSuN-UmyvAi1Fogf8JhJ3EQXRcimfWazMVVCDfFjWJSPSNhZHIjmWA5NJUSDgBaIGa9oxqhpSaDu2Be_Y4YS7oR7mY_NZtAuFUoFDwRkVaZLnpasg0tTjeH-GhMraHZIbiAvRWm2I3vGQR1hggYtDRnq--MItgYEF6pDic-F0vxkmSVPcL433FnPqJCLoxxZnbGOvGYt_OdKCYnOvaWuUjtDoEV9TzHBaJxTEHkKvt4-b1wc7Z8Pb9_Eh6p306"/>
+<button class="absolute top-3 right-3 p-2 bg-white/80 dark:bg-black/40 backdrop-blur rounded-full hover:bg-primary hover:text-background-dark transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+<span class="absolute top-3 left-3 bg-primary text-background-dark text-[10px] font-black uppercase px-2 py-1 rounded">Best Seller</span>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex items-center gap-1 mb-2">
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs">star</span>
+<span class="text-[10px] font-bold text-slate-400 ml-1">(42)</span>
+</div>
+<h3 class="font-bold text-lg mb-1 line-clamp-2">Elite Carbon Fiber Rear Spoiler - Universal Fit</h3>
+<p class="text-xs text-slate-400 dark:text-[#baba9c] mb-4">Fits: 2018 - 2024 Toyota Supra</p>
+<div class="mt-auto flex items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="text-primary font-extrabold text-xl">$249.00</span>
+<span class="text-[10px] text-slate-400 line-through">$299.00</span>
+</div>
+<button class="flex items-center gap-2 bg-primary hover:bg-white text-background-dark font-black text-xs uppercase py-3 px-4 rounded-lg transition-colors group/btn">
+<span class="material-symbols-outlined text-sm">add_shopping_cart</span>
+                                    Add
+                                </button>
+</div>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="group bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark overflow-hidden flex flex-col hover:border-primary transition-all duration-300">
+<div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-[#1f1f15]">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Modern sleek black alloy wheel rim" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4t5Pg0l3pxEssU8EzFkCwzJBJlO1QqTSWSkV5w7ZmQbUIQEqp5QZ2s_4-r8tNr5X52G6vQKs7WCDCEdpuGcmCptHbT62LL6fVMp5b83ah4RfruQfJRwsfOnxe_9E4vmCZhNNIVd5ESiuOfF69fFugX6-pWFLkEo509JoXjmtwEU_OIYjYcb9M6SvYldcqVRW83jvWLNZ-gl5vOu6NzpP00eYUhag0wfeiXtFtJGjLjQ5ypI6nqWk96KJnn0-hrvK287lw5NdREpzl"/>
+<button class="absolute top-3 right-3 p-2 bg-white/80 dark:bg-black/40 backdrop-blur rounded-full hover:bg-primary hover:text-background-dark transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex items-center gap-1 mb-2">
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="text-[10px] font-bold text-slate-400 ml-1">(128)</span>
+</div>
+<h3 class="font-bold text-lg mb-1 line-clamp-2">Vortex-7 Matte Black Alloy Rim 19"</h3>
+<p class="text-xs text-slate-400 dark:text-[#baba9c] mb-4">Fits: Most European Sedans</p>
+<div class="mt-auto flex items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="text-primary font-extrabold text-xl">$385.00</span>
+</div>
+<button class="flex items-center gap-2 bg-primary hover:bg-white text-background-dark font-black text-xs uppercase py-3 px-4 rounded-lg transition-colors group/btn">
+<span class="material-symbols-outlined text-sm">add_shopping_cart</span>
+                                    Add
+                                </button>
+</div>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="group bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark overflow-hidden flex flex-col hover:border-primary transition-all duration-300">
+<div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-[#1f1f15]">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="High brightness LED headlight bulb" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDuIQv2yyuv_D_iXPbs10N1xfof9Qe_hG2RWSYiWRwOBGLgD9iC56uWHvE1OeUmwVj8X6jjivc6XPpIorUijIkYAPtN_R207v7qZXKqYEG9NssQ4F1vZ7JGDhJlRJ1IWkaOepe9WC77fYHWbRG57uGg0-PWZMYDiYRFtJtLQQqMBCU8PxZp9zizABKQoDJQyHW6oLNDYbWwVCu0iNMxJfs5q3n3AQLKYDtiQLcJJEABzoTUKSFCwdfU6K0sr0c9w4z5zDrNsBXn1YW"/>
+<button class="absolute top-3 right-3 p-2 bg-white/80 dark:bg-black/40 backdrop-blur rounded-full hover:bg-primary hover:text-background-dark transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex items-center gap-1 mb-2">
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs">star</span>
+<span class="material-symbols-outlined text-primary text-xs">star</span>
+<span class="text-[10px] font-bold text-slate-400 ml-1">(15)</span>
+</div>
+<h3 class="font-bold text-lg mb-1 line-clamp-2">Hyper-Bright LED Headlight Conversion Kit</h3>
+<p class="text-xs text-slate-400 dark:text-[#baba9c] mb-4">Fits: H11 Connector Type</p>
+<div class="mt-auto flex items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="text-primary font-extrabold text-xl">$89.50</span>
+</div>
+<button class="flex items-center gap-2 bg-primary hover:bg-white text-background-dark font-black text-xs uppercase py-3 px-4 rounded-lg transition-colors group/btn">
+<span class="material-symbols-outlined text-sm">add_shopping_cart</span>
+                                    Add
+                                </button>
+</div>
+</div>
+</div>
+<!-- Product Card 4 -->
+<div class="group bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark overflow-hidden flex flex-col hover:border-primary transition-all duration-300">
+<div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-[#1f1f15]">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Off-road vehicle roof rack with lights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlza-O4wh_-Ct_pkr24W3jxf71KRV2ZcOH0n9z2cu9oIZPdR6XX4Kq2WcsYzNRuVNCieCKX3HIg_VirASp2OmqJhTMRSvDSPVTk1UVgAk7pZRk3GvN-QW-XOuZLetNwVksW2Eh9ACkYXnXRuYs0Dd7kBHKKrekZEhWqWRsH1aEcvykWMdCFSjaGXE8SyfcdUzKLmmyQSyl-19qiAU5vUxGKf3dXuB1NazM0XoPndsyHHT0ZHeCxznKfw7vWjE0e05Mz_Lv_1pUEF-N"/>
+<button class="absolute top-3 right-3 p-2 bg-white/80 dark:bg-black/40 backdrop-blur rounded-full hover:bg-primary hover:text-background-dark transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+<span class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-black uppercase px-2 py-1 rounded">Sale</span>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex items-center gap-1 mb-2">
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="text-[10px] font-bold text-slate-400 ml-1">(89)</span>
+</div>
+<h3 class="font-bold text-lg mb-1 line-clamp-2">Rugged Adventure Roof Rack Cargo Carrier</h3>
+<p class="text-xs text-slate-400 dark:text-[#baba9c] mb-4">Fits: Jeep, Ford, Land Rover</p>
+<div class="mt-auto flex items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="text-primary font-extrabold text-xl">$549.99</span>
+<span class="text-[10px] text-slate-400 line-through">$699.00</span>
+</div>
+<button class="flex items-center gap-2 bg-primary hover:bg-white text-background-dark font-black text-xs uppercase py-3 px-4 rounded-lg transition-colors group/btn">
+<span class="material-symbols-outlined text-sm">add_shopping_cart</span>
+                                    Add
+                                </button>
+</div>
+</div>
+</div>
+<!-- Product Card 5 -->
+<div class="group bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark overflow-hidden flex flex-col hover:border-primary transition-all duration-300">
+<div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-[#1f1f15]">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Racing style side mirror caps" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZfEuA8hZMnQ2CxHQJDDaK0WZHpV4e3i8Df7nHxIJp3iBtIkTkY_M4lDTkxaPXpsKKWXfi_hBkZW5HwBXKMq4nNrZnJsVm9OSZSw26M4uQ4QKcBFesDEKEjk10ZeGn24VKkTl_mjkBZUmMNWXaWMq8_juNDCMjkAlpgaPJrsmGN-5y-O6p0S5mc_OduEnruhYR-fqIHrEyiUPZvMBf3JFPeiTtAUS8xRpNEV9zEfNC2aXwBb7TSvgF60zWt4qY2ojz-RsbCAv3f_u6"/>
+<button class="absolute top-3 right-3 p-2 bg-white/80 dark:bg-black/40 backdrop-blur rounded-full hover:bg-primary hover:text-background-dark transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex items-center gap-1 mb-2">
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs">star</span>
+<span class="material-symbols-outlined text-primary text-xs">star</span>
+<span class="text-[10px] font-bold text-slate-400 ml-1">(27)</span>
+</div>
+<h3 class="font-bold text-lg mb-1 line-clamp-2">GT-Series Racing Side Mirror Caps</h3>
+<p class="text-xs text-slate-400 dark:text-[#baba9c] mb-4">Fits: BMW 3 Series 2019+</p>
+<div class="mt-auto flex items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="text-primary font-extrabold text-xl">$125.00</span>
+</div>
+<button class="flex items-center gap-2 bg-primary hover:bg-white text-background-dark font-black text-xs uppercase py-3 px-4 rounded-lg transition-colors group/btn">
+<span class="material-symbols-outlined text-sm">add_shopping_cart</span>
+                                    Add
+                                </button>
+</div>
+</div>
+</div>
+<!-- Product Card 6 -->
+<div class="group bg-white dark:bg-surface-dark rounded-xl border border-slate-200 dark:border-border-dark overflow-hidden flex flex-col hover:border-primary transition-all duration-300">
+<div class="relative aspect-square overflow-hidden bg-slate-100 dark:bg-[#1f1f15]">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Aerodynamic black side skirts for sports car" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLM1uZxpFTn-xRTS0MNpJdLibj5Ttf4a8ki6-HrfLGNGMSnY16PRLZobNnHQYPUEnqQ8EU3_-OMWudBN-oRh5ranMA7OyaVUGjbxwObEbKct-783t_LQG3mWX9onc-X3Hth_tm_rbhm4qfjTQ0RLJnZuXNZjdU0DltCMBhblSgrtYOib_JI2ngyn_ahbkebPiL9Zxt0fAPzc_TAMZrNifPIo-0mzV-8RMt-j0lXR9EfxJfAPf-mDI2Vylu744FHCRv6TlSuLMY3_SA"/>
+<button class="absolute top-3 right-3 p-2 bg-white/80 dark:bg-black/40 backdrop-blur rounded-full hover:bg-primary hover:text-background-dark transition-all opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined text-xl">favorite</span>
+</button>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex items-center gap-1 mb-2">
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="material-symbols-outlined text-primary text-xs fill-1">star</span>
+<span class="text-[10px] font-bold text-slate-400 ml-1">(64)</span>
+</div>
+<h3 class="font-bold text-lg mb-1 line-clamp-2">Aero-Dynamic V2 Side Skirts Extensions</h3>
+<p class="text-xs text-slate-400 dark:text-[#baba9c] mb-4">Fits: Universal Application</p>
+<div class="mt-auto flex items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="text-primary font-extrabold text-xl">$195.00</span>
+</div>
+<button class="flex items-center gap-2 bg-primary hover:bg-white text-background-dark font-black text-xs uppercase py-3 px-4 rounded-lg transition-colors group/btn">
+<span class="material-symbols-outlined text-sm">add_shopping_cart</span>
+                                    Add
+                                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Pagination -->
+<div class="mt-12 flex items-center justify-center gap-2">
+<button class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-border-dark hover:bg-primary hover:text-background-dark transition-all">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="size-10 flex items-center justify-center rounded-lg bg-primary text-background-dark font-bold">1</button>
+<button class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-border-dark hover:bg-primary hover:text-background-dark transition-all font-bold">2</button>
+<button class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-border-dark hover:bg-primary hover:text-background-dark transition-all font-bold">3</button>
+<span class="px-2">...</span>
+<button class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-border-dark hover:bg-primary hover:text-background-dark transition-all font-bold">12</button>
+<button class="size-10 flex items-center justify-center rounded-lg border border-slate-200 dark:border-border-dark hover:bg-primary hover:text-background-dark transition-all">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Simple Footer -->
+<footer class="mt-20 border-t border-slate-200 dark:border-border-dark bg-white dark:bg-[#181811] py-12">
+<div class="max-w-[1440px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10">
+<div class="space-y-4">
+<div class="flex items-center gap-2">
+<div class="size-6 bg-primary rounded flex items-center justify-center text-background-dark">
+<span class="material-symbols-outlined text-sm font-bold">directions_car</span>
+</div>
+<span class="text-lg font-bold">AutoGear</span>
+</div>
+<p class="text-sm text-slate-500 dark:text-[#baba9c]">Premium car accessories for enthusiasts who demand the best for their ride.</p>
+</div>
+<div>
+<h4 class="font-bold mb-4">Shopping</h4>
+<ul class="text-sm space-y-2 text-slate-500 dark:text-[#baba9c]">
+<li><a class="hover:text-primary" href="#">Returns Policy</a></li>
+<li><a class="hover:text-primary" href="#">Shipping Info</a></li>
+<li><a class="hover:text-primary" href="#">Order Status</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-4">Company</h4>
+<ul class="text-sm space-y-2 text-slate-500 dark:text-[#baba9c]">
+<li><a class="hover:text-primary" href="#">About Us</a></li>
+<li><a class="hover:text-primary" href="#">Contact</a></li>
+<li><a class="hover:text-primary" href="#">Careers</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold mb-4">Newsletter</h4>
+<div class="flex gap-2">
+<input class="flex-1 bg-slate-100 dark:bg-surface-dark border-none rounded-lg text-sm px-4 h-11 focus:ring-2 focus:ring-primary" placeholder="Email" type="email"/>
+<button class="bg-primary text-background-dark font-bold px-4 rounded-lg hover:bg-white transition-colors">Join</button>
+</div>
+</div>
+</div>
+<div class="max-w-[1440px] mx-auto px-6 mt-12 pt-8 border-t border-slate-100 dark:border-border-dark flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+<p>© 2024 AutoGear Industries. All rights reserved.</p>
+<div class="flex gap-6">
+<a class="hover:text-primary" href="#">Privacy Policy</a>
+<a class="hover:text-primary" href="#">Terms of Service</a>
+</div>
+</div>
+</footer>
+</body></html>
