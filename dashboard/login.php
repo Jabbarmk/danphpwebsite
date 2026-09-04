@@ -1,8 +1,9 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/includes/permissions.php';
 
-if (isset($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'admin') {
+if (isset($_SESSION['user_id']) && !empty($_SESSION['role']) && $_SESSION['role'] !== 'user') {
     header("Location: ./");
     exit;
 }
@@ -18,14 +19,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password'])) {
-        if ($user['role'] === 'admin') {
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['username'] = $user['username'];
-            $_SESSION['role'] = $user['role'];
+        $isStaff  = !empty($user['role']) && $user['role'] !== 'user';
+        $isActive = (int)($user['is_active'] ?? 1) === 1;
+
+        if ($isStaff && $isActive) {
+            $roleStmt = $pdo->prepare("SELECT label, permissions FROM roles WHERE name = ?");
+            $roleStmt->execute([$user['role']]);
+            $roleRow = $roleStmt->fetch();
+
+            $_SESSION['user_id']     = $user['id'];
+            $_SESSION['username']    = $user['username'];
+            $_SESSION['role']        = $user['role'];
+            $_SESSION['role_label']  = $roleRow['label'] ?? ucfirst($user['role']);
+            $_SESSION['permissions'] = $roleRow ? (json_decode($roleRow['permissions'], true) ?: []) : [];
             header("Location: ./");
             exit;
+        } elseif ($isStaff && !$isActive) {
+            $error = "This account has been disabled. Contact your Super Admin.";
         } else {
-            $error = "Access denied. Admins only.";
+            $error = "Access denied. Staff accounts only.";
         }
     } else {
         $error = "Invalid username or password.";
@@ -47,10 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#f2f20d",
-                        "background-dark": "#0a0a05",
-                        "surface-dark": "#181811",
-                        "border-dark": "#393928",
+                        /* White theme with orange accent - keep in sync with includes/header.php */
+                        "primary": "#ea580c",
+                        "background-dark": "#f5f6f8",
+                        "surface-dark": "#ffffff",
+                        "border-dark": "#e5e7eb",
+                        "white": "#1e293b",
+                        "slate": {
+                            300: "#334155",
+                            400: "#64748b",
+                            500: "#6b7280",
+                            600: "#94a3b8",
+                        },
                     }
                 }
             }

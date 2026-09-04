@@ -9,12 +9,21 @@ $cart_count = 0;
 if (isset($_SESSION['cart'])) {
     $cart_count = array_sum($_SESSION['cart']);
 }
+
+// Wholesale section: pages live in /wholesale/, links in this shared header are
+// written relative to the site root, so those pages get a <base href="../">.
+$is_wholesale = strpos(str_replace('\\', '/', $_SERVER['SCRIPT_NAME']), '/wholesale/') !== false;
+$quote_count = 0;
+if (isset($_SESSION['quote_list'])) {
+    $quote_count = array_sum($_SESSION['quote_list']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <?php if ($is_wholesale): ?><base href="../"><?php endif; ?>
     <title><?php echo isset($page_title) ? $page_title . ' | ' : ''; ?>Dan Trading</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
@@ -74,12 +83,13 @@ if (isset($_SESSION['cart'])) {
     <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-8">
         <!-- Logo -->
         <a href="./" class="flex items-center gap-2 shrink-0">
-            <img src="logo.png" alt="Dan Trading Logo" class="h-14 w-auto object-contain" />
+            <img src="<?php echo htmlspecialchars(!empty($site_settings['site_logo']) ? $site_settings['site_logo'] : 'logo.png'); ?>" alt="<?php echo htmlspecialchars(SITE_TITLE); ?> Logo" class="h-14 w-auto object-contain" />
         </a>
         <!-- Navigation Links -->
         <nav class="hidden lg:flex items-center gap-8">
-            <a class="hover:text-primary transition-colors text-sm font-bold uppercase tracking-widest <?php echo basename($_SERVER['PHP_SELF']) == 'index.php' ? 'text-primary' : 'text-text-muted'; ?>" href="./">Home</a>
+            <a class="hover:text-primary transition-colors text-sm font-bold uppercase tracking-widest <?php echo (!$is_wholesale && basename($_SERVER['PHP_SELF']) == 'index.php') ? 'text-primary' : 'text-text-muted'; ?>" href="./">Home</a>
             <a class="hover:text-primary transition-colors text-sm font-bold uppercase tracking-widest <?php echo basename($_SERVER['PHP_SELF']) == 'products.php' ? 'text-primary' : 'text-text-muted'; ?>" href="products">Products</a>
+            <a class="hover:text-primary transition-colors text-sm font-bold uppercase tracking-widest <?php echo $is_wholesale ? 'text-primary' : 'text-text-muted'; ?>" href="wholesale/">Wholesale</a>
             <a class="hover:text-primary transition-colors text-sm font-bold uppercase tracking-widest <?php echo basename($_SERVER['PHP_SELF']) == 'offers.php' ? 'text-primary' : 'text-text-muted'; ?>" href="offers">Offers</a>
             <a class="hover:text-primary transition-colors text-sm font-bold uppercase tracking-widest <?php echo basename($_SERVER['PHP_SELF']) == 'contact.php' ? 'text-primary' : 'text-text-muted'; ?>" href="contact">Contact</a>
         </nav>
@@ -123,12 +133,23 @@ if (isset($_SESSION['cart'])) {
                         <span class="material-symbols-outlined text-base">login</span>Sign In
                     </a>
                 <?php endif; ?>
+                <?php if ($is_wholesale): ?>
+                <!-- Wholesale: quotation list + request-quote call to action -->
+                <a href="wholesale/list" title="My Quotation List" class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-dark text-text-main hover:bg-primary hover:text-white transition-all relative border border-border-light">
+                    <span class="material-symbols-outlined">list_alt</span>
+                    <span class="quote-count-badge absolute -top-1 -right-1 h-5 w-5 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-white shadow-sm ring-2 ring-white <?php echo $quote_count > 0 ? 'flex' : 'hidden'; ?>"><?php echo $quote_count; ?></span>
+                </a>
+                <a href="wholesale/list" class="hidden sm:flex h-10 px-5 items-center justify-center rounded-full bg-primary text-white hover:bg-secondary transition-all text-xs font-black uppercase tracking-wider gap-1.5 shadow-md">
+                    <span class="material-symbols-outlined text-base">request_quote</span>Request Quote
+                </a>
+                <?php else: ?>
                 <a href="cart" class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-dark text-text-main hover:bg-primary hover:text-white transition-all relative border border-border-light">
                     <span class="material-symbols-outlined">shopping_cart</span>
                     <?php if ($cart_count > 0): ?>
                     <span class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-white shadow-sm ring-2 ring-white"><?php echo $cart_count; ?></span>
                     <?php endif; ?>
                 </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -136,7 +157,7 @@ if (isset($_SESSION['cart'])) {
 
 <!-- Mobile Bottom Navigation -->
 <nav class="fixed bottom-0 left-0 z-50 w-full bg-surface-light/95 backdrop-blur-md border-t border-border-light flex justify-around items-center py-3 md:hidden shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
-    <a href="./" class="flex flex-col items-center gap-1 text-xs font-bold <?php echo basename($_SERVER['PHP_SELF']) == 'index.php' ? 'text-primary' : 'text-text-muted'; ?>">
+    <a href="./" class="flex flex-col items-center gap-1 text-xs font-bold <?php echo (!$is_wholesale && basename($_SERVER['PHP_SELF']) == 'index.php') ? 'text-primary' : 'text-text-muted'; ?>">
         <span class="material-symbols-outlined text-2xl">home</span>
         Home
     </a>
@@ -144,6 +165,19 @@ if (isset($_SESSION['cart'])) {
         <span class="material-symbols-outlined text-2xl">inventory_2</span>
         Products
     </a>
+    <?php if ($is_wholesale): ?>
+    <a href="wholesale/" class="flex flex-col items-center gap-1 text-xs font-bold text-primary">
+        <span class="material-symbols-outlined text-2xl">storefront</span>
+        Wholesale
+    </a>
+    <a href="wholesale/list" class="flex flex-col items-center gap-1 text-xs font-bold <?php echo basename($_SERVER['PHP_SELF']) == 'list.php' ? 'text-primary' : 'text-text-muted'; ?>">
+        <div class="relative">
+            <span class="material-symbols-outlined text-2xl">request_quote</span>
+            <span class="quote-count-badge absolute -top-1 -right-2 h-4 w-4 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-white <?php echo $quote_count > 0 ? 'flex' : 'hidden'; ?>"><?php echo $quote_count; ?></span>
+        </div>
+        Quote
+    </a>
+    <?php else: ?>
     <a href="offers" class="flex flex-col items-center gap-1 text-xs font-bold <?php echo basename($_SERVER['PHP_SELF']) == 'offers.php' ? 'text-red-500' : 'text-text-muted'; ?>">
         <span class="material-symbols-outlined text-2xl">local_offer</span>
         Offers
@@ -157,6 +191,7 @@ if (isset($_SESSION['cart'])) {
         </div>
         Cart
     </a>
+    <?php endif; ?>
     <?php if (isset($_SESSION['user_id'], $_SESSION['role']) && $_SESSION['role'] === 'user'): ?>
     <a href="profile" class="flex flex-col items-center gap-1 text-xs font-bold <?php echo in_array(basename($_SERVER['PHP_SELF']), ['profile.php']) ? 'text-primary' : 'text-text-muted'; ?>">
         <span class="material-symbols-outlined text-2xl">manage_accounts</span>

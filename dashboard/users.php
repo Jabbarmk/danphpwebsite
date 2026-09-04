@@ -1,8 +1,11 @@
 <?php
+session_start();
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/includes/permissions.php';
 
 // Toggle active/inactive
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_user'])) {
+    require_login_and_permission('customers');
     $uid    = (int)$_POST['user_id'];
     $active = (int)$_POST['is_active'];
     $pdo->prepare("UPDATE users SET is_active = ? WHERE id = ? AND role = 'user'")->execute([$active, $uid]);
@@ -11,12 +14,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_user'])) {
 
 // Delete user
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user'])) {
+    require_login_and_permission('customers');
     $uid = (int)$_POST['user_id'];
     $pdo->prepare("DELETE FROM users WHERE id = ? AND role = 'user'")->execute([$uid]);
     header("Location: users?msg=deleted"); exit;
 }
 
 include 'includes/header.php';
+require_permission('customers');
 $success = $error = '';
 
 $users = $pdo->query("SELECT * FROM users WHERE role = 'user' ORDER BY created_at DESC")->fetchAll();
@@ -25,7 +30,7 @@ $users = $pdo->query("SELECT * FROM users WHERE role = 'user' ORDER BY created_a
 <div class="flex justify-between items-center mb-8">
     <h2 class="text-3xl font-black uppercase italic tracking-tight text-white flex items-center gap-3">
         <span class="material-symbols-outlined text-4xl text-primary">group</span>
-        Users
+        Customers
     </h2>
     <span class="text-slate-400 text-sm font-bold"><?php echo count($users); ?> registered users</span>
 </div>

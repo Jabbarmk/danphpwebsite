@@ -158,7 +158,7 @@ try {
 
     <!-- Shop Banner -->
     <div class="relative overflow-hidden rounded-2xl mb-10 shadow-xl" style="min-height:200px;">
-        <img src="https://images.unsplash.com/photo-1553413077-190dd305871c?w=1400&q=80" alt="Products Banner" class="absolute inset-0 w-full h-full object-cover" />
+        <img src="<?php echo htmlspecialchars(!empty($site_settings['products_cover']) ? $site_settings['products_cover'] : 'https://images.unsplash.com/photo-1553413077-190dd305871c?w=1400&q=80'); ?>" alt="Products Banner" class="absolute inset-0 w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/40"></div>
         <div class="relative z-10 flex flex-col justify-center px-10 py-12">
             <h1 class="text-4xl md:text-5xl font-black uppercase text-white tracking-tight mb-2">Our <span class="text-secondary">Products</span></h1>

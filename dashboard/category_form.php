@@ -1,5 +1,6 @@
 <?php
 include 'includes/header.php';
+require_permission('categories');
 
 $category = ['name' => '', 'image' => '', 'parent_id' => null];
 $is_edit = false;

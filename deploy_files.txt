@@ -1,0 +1,43 @@
+# Files to upload to the live server (paths relative to the site root /public_html/)
+# Lines starting with # are ignored by deploy.ps1.
+#
+# ===== NEW FILES - latest work (wholesale + quotations + white dashboard) =====
+wholesale/index.php
+wholesale/list.php
+dashboard/quotes.php
+dashboard/quote_details.php
+dashboard/quote_form.php
+dashboard/quote_view.php
+dashboard/includes/quotation_tables.php
+
+# ===== MODIFIED - latest work =====
+includes/header.php
+includes/footer.php
+includes/mailer.php
+index.php
+products.php
+offers.php
+contact.php
+dashboard/includes/header.php
+dashboard/includes/permissions.php
+dashboard/login.php
+dashboard/settings.php
+dashboard/products.php
+dashboard/offers.php
+
+# ===== EARLIER UNCOMMITTED CHANGES (staff/roles system etc.) =====
+# Not part of the latest work, but also newer than the last git commit.
+# Skip this section only if you are sure these are already on the server.
+dashboard/roles.php
+dashboard/staff.php
+dashboard/staff_form.php
+dashboard/categories.php
+dashboard/category_form.php
+dashboard/index.php
+dashboard/order_details.php
+dashboard/orders.php
+dashboard/product_form.php
+dashboard/reviews.php
+dashboard/slider_form.php
+dashboard/sliders.php
+dashboard/users.php

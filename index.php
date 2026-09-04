@@ -189,7 +189,7 @@ $slideCount = count($slides);
     <div class="mx-auto max-w-[1440px]">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div class="relative overflow-hidden rounded-3xl shadow-2xl aspect-[4/3]">
-                <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=800&q=80" alt="Dan Trading Warehouse" class="w-full h-full object-cover" />
+                <img src="<?php echo htmlspecialchars(!empty($site_settings['about_image']) ? $site_settings['about_image'] : 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=800&q=80'); ?>" alt="Dan Trading Warehouse" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
                 <div class="absolute bottom-6 left-6">
                     <span class="inline-block px-4 py-2 bg-secondary text-white text-xs font-black uppercase tracking-widest rounded-full shadow-lg">Est. UAE</span>

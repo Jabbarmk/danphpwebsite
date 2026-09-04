@@ -6,7 +6,7 @@
             <div class="flex flex-col gap-6">
                 <!-- Logo -->
                 <a href="./" class="flex items-center gap-2 shrink-0">
-                    <img src="logo.png" alt="Dan Trading Logo" class="h-12 w-auto object-contain" />
+                    <img src="<?php echo htmlspecialchars(!empty($site_settings['site_logo']) ? $site_settings['site_logo'] : 'logo.png'); ?>" alt="<?php echo htmlspecialchars(SITE_TITLE); ?> Logo" class="h-12 w-auto object-contain" />
                 </a>
                 <p class="text-text-muted text-sm leading-relaxed max-w-xs">
                     Your trusted partner for high-quality trading solutions. Quality products and reliable service across the UAE.
@@ -35,7 +35,7 @@
             <div>
                 <h4 class="font-black uppercase tracking-wider mb-6 text-primary text-sm">Customer Care</h4>
                 <ul class="flex flex-col gap-4 text-sm font-semibold text-text-muted">
-                    <li><a class="hover:text-primary transition-colors" href="#">Wholesale Inquiries</a></li>
+                    <li><a class="hover:text-primary transition-colors" href="wholesale/">Wholesale Inquiries</a></li>
                     <li><a class="hover:text-primary transition-colors" href="#">Shipping Policy</a></li>
                     <li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
                     <li><a class="hover:text-primary transition-colors" href="#">Terms of Service</a></li>

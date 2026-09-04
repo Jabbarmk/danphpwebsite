@@ -5,18 +5,37 @@ include 'includes/header.php';
 $success = $_SESSION['contact_success'] ?? '';
 $error   = $_SESSION['contact_error'] ?? '';
 unset($_SESSION['contact_success'], $_SESSION['contact_error']);
+
+// Contact page content - editable from Dashboard > Settings > Contact Page.
+// $site_settings comes from config.php.
+$contact_heading    = $site_settings['contact_heading'] ?? 'Get In Touch';
+$contact_subheading = $site_settings['contact_subheading'] ?? "Have a question or need a quote? Our team is ready to assist you.";
+$contact_address    = $site_settings['contact_address'] ?? '';
+$contact_phone_1    = $site_settings['contact_phone_1'] ?? '';
+$contact_phone_2    = $site_settings['contact_phone_2'] ?? '';
+$contact_hours      = $site_settings['contact_hours'] ?? '';
+$contact_email_2    = $site_settings['contact_email_2'] ?? '';
+$contact_map_embed  = $site_settings['contact_map_embed'] ?? '';
 ?>
 
 <main class="max-w-[1440px] mx-auto px-6 py-16 min-h-screen">
 
     <!-- Contact Banner -->
     <div class="relative overflow-hidden rounded-2xl mb-14 shadow-xl" style="min-height:180px;">
-        <img src="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=1400&q=80" alt="Contact Banner" class="absolute inset-0 w-full h-full object-cover" />
+        <img src="<?php echo htmlspecialchars(!empty($site_settings['contact_cover']) ? $site_settings['contact_cover'] : 'https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=1400&q=80'); ?>" alt="Contact Banner" class="absolute inset-0 w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/50"></div>
         <div class="relative z-10 flex flex-col justify-center items-center text-center px-10 py-12">
-            <h1 class="text-4xl md:text-5xl font-black uppercase text-white tracking-tight mb-3">Get In <span class="text-secondary">Touch</span></h1>
+            <h1 class="text-4xl md:text-5xl font-black uppercase text-white tracking-tight mb-3">
+                <?php
+                    // Highlight the last word to match the site's usual two-tone heading style
+                    $headingWords = explode(' ', trim($contact_heading));
+                    $headingLast  = array_pop($headingWords);
+                    echo htmlspecialchars(implode(' ', $headingWords));
+                ?>
+                <?php if ($headingLast !== ''): ?> <span class="text-secondary"><?php echo htmlspecialchars($headingLast); ?></span><?php endif; ?>
+            </h1>
             <p class="text-white/80 text-lg max-w-2xl">
-                Have a question or need a quote? Our team at Dan Trading is ready to assist you.
+                <?php echo htmlspecialchars($contact_subheading); ?>
             </p>
         </div>
     </div>
@@ -92,39 +111,55 @@ unset($_SESSION['contact_success'], $_SESSION['contact_error']);
                     <span class="material-symbols-outlined text-4xl text-secondary mb-4 group-hover:scale-110 transition-transform">location_on</span>
                     <h4 class="text-lg font-bold text-text-main mb-2">Visit Us</h4>
                     <p class="text-text-muted text-sm font-medium">
-                        Dan Trading<br>Dar Al Nahda Trading,<br>UAE
+                        <?php echo $contact_address !== '' ? nl2br(htmlspecialchars($contact_address)) : '<span class="italic text-text-muted/60">Address not set yet</span>'; ?>
                     </p>
                 </div>
                 <div class="bg-white border border-border-light rounded-2xl p-6 hover:shadow-md transition-shadow group">
                     <span class="material-symbols-outlined text-4xl text-secondary mb-4 group-hover:scale-110 transition-transform">call</span>
                     <h4 class="text-lg font-bold text-text-main mb-2">Call Us</h4>
                     <p class="text-text-muted text-sm font-medium">
-                        +971 50 983 6868<br>
-                        +971 55 968 8846<br>
-                        Mon - Sat: 8am - 8pm
+                        <?php if ($contact_phone_1 !== ''): ?><?php echo htmlspecialchars($contact_phone_1); ?><br><?php endif; ?>
+                        <?php if ($contact_phone_2 !== ''): ?><?php echo htmlspecialchars($contact_phone_2); ?><br><?php endif; ?>
+                        <?php if ($contact_hours !== ''): ?><?php echo htmlspecialchars($contact_hours); ?><?php endif; ?>
+                        <?php if ($contact_phone_1 === '' && $contact_phone_2 === '' && $contact_hours === ''): ?><span class="italic text-text-muted/60">Phone not set yet</span><?php endif; ?>
                     </p>
                 </div>
                 <div class="bg-white border border-border-light rounded-2xl p-6 hover:shadow-md transition-shadow group">
                     <span class="material-symbols-outlined text-4xl text-secondary mb-4 group-hover:scale-110 transition-transform">mail</span>
                     <h4 class="text-lg font-bold text-text-main mb-2">Email Us</h4>
                     <p class="text-text-muted text-sm font-medium">
-                        info@dantrading.ae<br>
-                        sales@dantrading.ae
+                        <?php if (defined('EMAIL') && EMAIL !== ''): ?><?php echo htmlspecialchars(EMAIL); ?><br><?php endif; ?>
+                        <?php if ($contact_email_2 !== ''): ?><?php echo htmlspecialchars($contact_email_2); ?><?php endif; ?>
+                        <?php if ((!defined('EMAIL') || EMAIL === '') && $contact_email_2 === ''): ?><span class="italic text-text-muted/60">Email not set yet</span><?php endif; ?>
                     </p>
                 </div>
                 <div class="bg-white border border-border-light rounded-2xl p-6 hover:shadow-md transition-shadow group">
                     <span class="material-symbols-outlined text-4xl text-secondary mb-4 group-hover:scale-110 transition-transform">chat</span>
                     <h4 class="text-lg font-bold text-text-main mb-2">WhatsApp</h4>
-                    <p class="text-text-muted text-sm font-medium">
-                        Chat with us directly<br>
-                        for quick quotes.
+                    <?php if (defined('WHATSAPP') && WHATSAPP !== ''): ?>
+                    <p class="text-text-muted text-sm font-medium mb-2">
+                        Chat with us directly<br>for quick quotes.
                     </p>
+                    <a href="https://wa.me/<?php echo htmlspecialchars(WHATSAPP); ?>" target="_blank"
+                       class="inline-flex items-center gap-1.5 text-sm font-bold text-secondary hover:underline">
+                        <?php echo htmlspecialchars(WHATSAPP); ?>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </a>
+                    <?php else: ?>
+                    <p class="text-text-muted text-sm font-medium"><span class="italic text-text-muted/60">WhatsApp not set yet</span></p>
+                    <?php endif; ?>
                 </div>
             </div>
             <!-- Map Embed -->
             <div class="bg-white border border-border-light rounded-2xl overflow-hidden flex-1 min-h-[300px] shadow-sm">
-			
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3605.8535078545187!2d55.402375799999994!3d25.342696299999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f5bbb8e3f4a97%3A0xc3ca4532e880fbb3!2sBLUE%20CROWN%20PLASTIC%20TRADING%20LLC!5e0!3m2!1sen!2sae!4v1771776362507!5m2!1sen!2sae" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                <?php if ($contact_map_embed !== ''): ?>
+                <iframe src="<?php echo htmlspecialchars($contact_map_embed); ?>" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                <?php else: ?>
+                <div class="w-full h-full min-h-[300px] flex flex-col items-center justify-center text-text-muted/60 gap-2">
+                    <span class="material-symbols-outlined text-4xl">map</span>
+                    <p class="text-sm font-medium italic">Map not set yet</p>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

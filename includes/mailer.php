@@ -113,6 +113,78 @@ function email_order_customer(int $order_id, array $order, array $items): void {
     send_email($order['customer_email'], $order['customer_name'], $subject, $body);
 }
 
+function email_quote_admin(int $quote_id, array $quote, array $items): void {
+    $subject = "Quotation Request #$quote_id — " . SITE_TITLE;
+    $body = _quote_email_html($quote_id, $quote, $items, true);
+    // Admin copy goes to the Order CC address, falling back to the contact email
+    if (!empty(ORDER_CC_EMAIL)) {
+        send_email(ORDER_CC_EMAIL, 'Admin', $subject, $body);
+    } elseif (!empty(EMAIL)) {
+        send_email(EMAIL, 'Admin', $subject, $body);
+    }
+}
+
+function email_quote_customer(int $quote_id, array $quote, array $items): void {
+    $subject = "Your Quotation Request #$quote_id — " . SITE_TITLE;
+    $body = _quote_email_html($quote_id, $quote, $items, false);
+    send_email($quote['email'], $quote['company_name'], $subject, $body);
+}
+
+function _quote_email_html(int $quote_id, array $quote, array $items, bool $is_admin): string {
+    $title = SITE_TITLE;
+    $note = $is_admin
+        ? "<p style='color:#555;'>A new wholesale quotation request has been submitted. Please review it in your dashboard and reply with pricing.</p>"
+        : "<p style='color:#555;'>Thank you for your quotation request! Our sales team will review it and get back to you with pricing shortly.</p>";
+
+    $rows = '';
+    foreach ($items as $item) {
+        $code_cell = !empty($item['item_code'])
+            ? "<span style='display:block;font-family:monospace;font-size:11px;color:#9a3412;'>" . htmlspecialchars($item['item_code']) . "</span>"
+            : '';
+        $rows .= "<tr>
+            <td style='padding:8px 12px;border-bottom:1px solid #eee;'>" . htmlspecialchars($item['product_name']) . $code_cell . "</td>
+            <td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:center;'>" . (int)$item['quantity'] . "</td>
+        </tr>";
+    }
+
+    $message_block = '';
+    if (!empty($quote['message'])) {
+        $message_block = "<h3 style='color:#9a3412;margin-top:24px;'>Message</h3>
+            <p style='font-size:14px;color:#333;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:12px;'>"
+            . nl2br(htmlspecialchars($quote['message'])) . "</p>";
+    }
+
+    return "<!DOCTYPE html><html><body style='font-family:sans-serif;background:#f5f5f5;margin:0;padding:20px;'>
+    <div style='max-width:600px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);'>
+        <div style='background:#9a3412;padding:24px 32px;'>
+            <h1 style='color:#fff;margin:0;font-size:22px;'>{$title}</h1>
+            <p style='color:#fed7aa;margin:4px 0 0;font-size:14px;'>Quotation Request — #{$quote_id}</p>
+        </div>
+        <div style='padding:32px;'>
+            {$note}
+            <h3 style='color:#9a3412;margin-top:24px;'>Contact Details</h3>
+            <table style='width:100%;font-size:14px;color:#333;border-collapse:collapse;'>
+                <tr><td style='padding:4px 0;color:#888;width:140px;'>Company</td><td>" . htmlspecialchars($quote['company_name']) . "</td></tr>
+                <tr><td style='padding:4px 0;color:#888;'>Contact Person</td><td>" . htmlspecialchars($quote['contact_name'] ?? '') . "</td></tr>
+                <tr><td style='padding:4px 0;color:#888;'>Email</td><td>" . htmlspecialchars($quote['email']) . "</td></tr>
+                <tr><td style='padding:4px 0;color:#888;'>Mobile</td><td>" . htmlspecialchars($quote['phone']) . "</td></tr>
+            </table>
+            {$message_block}
+            <h3 style='color:#9a3412;margin-top:24px;'>Requested Items</h3>
+            <table style='width:100%;border-collapse:collapse;font-size:14px;'>
+                <thead><tr style='background:#fff7ed;'>
+                    <th style='padding:8px 12px;text-align:left;color:#9a3412;'>Product</th>
+                    <th style='padding:8px 12px;text-align:center;color:#9a3412;'>Qty</th>
+                </tr></thead>
+                <tbody>{$rows}</tbody>
+            </table>
+        </div>
+        <div style='background:#f9f9f9;padding:16px 32px;text-align:center;font-size:12px;color:#aaa;'>
+            &copy; " . date('Y') . " {$title}. All rights reserved.
+        </div>
+    </div></body></html>";
+}
+
 function _order_email_html(int $order_id, array $order, array $items, bool $is_admin): string {
     $title = SITE_TITLE;
     $currency = CURRENCY;

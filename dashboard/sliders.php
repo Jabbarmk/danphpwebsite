@@ -3,7 +3,8 @@
 if (isset($_GET['delete'])) {
     session_start();
     require_once __DIR__ . '/../config.php';
-    if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') { header("Location: login"); exit; }
+    require_once __DIR__ . '/includes/permissions.php';
+    require_login_and_permission('sliders');
     $id = (int)$_GET['delete'];
     $row = $pdo->prepare("SELECT image FROM sliders WHERE id = ?");
     $row->execute([$id]);
@@ -18,7 +19,8 @@ if (isset($_GET['delete'])) {
 if (isset($_GET['toggle'])) {
     session_start();
     require_once __DIR__ . '/../config.php';
-    if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') { header("Location: login"); exit; }
+    require_once __DIR__ . '/includes/permissions.php';
+    require_login_and_permission('sliders');
     $id = (int)$_GET['toggle'];
     $pdo->prepare("UPDATE sliders SET is_active = 1 - is_active WHERE id = ?")->execute([$id]);
     header("Location: sliders"); exit;
@@ -27,13 +29,15 @@ if (isset($_GET['toggle'])) {
 if (isset($_GET['gradient'])) {
     session_start();
     require_once __DIR__ . '/../config.php';
-    if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') { header("Location: login"); exit; }
+    require_once __DIR__ . '/includes/permissions.php';
+    require_login_and_permission('sliders');
     $id = (int)$_GET['gradient'];
     $pdo->prepare("UPDATE sliders SET show_gradient = 1 - show_gradient WHERE id = ?")->execute([$id]);
     header("Location: sliders"); exit;
 }
 
 include 'includes/header.php';
+require_permission('sliders');
 
 // Auto-create table if not exists
 try {

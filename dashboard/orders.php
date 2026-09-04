@@ -1,8 +1,11 @@
 <?php
+session_start();
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/includes/permissions.php';
 
 // Handle delete before any HTML output
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_order_id'])) {
+    require_login_and_permission('orders');
     $del_id = (int)$_POST['delete_order_id'];
     $pdo->prepare("DELETE FROM orders WHERE id = ?")->execute([$del_id]);
     header("Location: orders?deleted=1");
@@ -10,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_order_id'])) {
 }
 
 include 'includes/header.php';
+require_permission('orders');
 
 // Fetch Orders
 $stmt = $pdo->query("SELECT * FROM orders ORDER BY created_at DESC");

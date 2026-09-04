@@ -25,7 +25,7 @@ try {
 
     <!-- Banner -->
     <div class="relative overflow-hidden rounded-2xl mb-12 shadow-xl" style="min-height:200px;">
-        <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1400&q=80" alt="Special Offers" class="absolute inset-0 w-full h-full object-cover" />
+        <img src="<?php echo htmlspecialchars(!empty($site_settings['offers_cover']) ? $site_settings['offers_cover'] : 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1400&q=80'); ?>" alt="Special Offers" class="absolute inset-0 w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-r from-primary/95 to-primary/50"></div>
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-6 px-8 py-12">
             <div class="flex-1">

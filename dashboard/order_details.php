@@ -1,5 +1,6 @@
 <?php
 include 'includes/header.php';
+require_permission('orders');
 
 if (!isset($_GET['id'])) {
     echo "<script>window.location.href='orders.php';</script>";

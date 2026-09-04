@@ -1,9 +1,19 @@
 <?php
+session_start();
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/includes/permissions.php';
 
-// All POST/redirect actions before any output
+// All POST/redirect actions before any output. The hidden 'qs' field carries
+// the active search/filter query string so the redirect can restore it.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_login_and_permission('offers');
     $action = $_POST['action'] ?? '';
+    $back_qs = '';
+    if (!empty($_POST['qs'])) {
+        parse_str($_POST['qs'], $back_arr);
+        $back_arr = array_intersect_key($back_arr, array_flip(['search', 'category', 'sort']));
+        if ($back_arr) $back_qs = '&' . http_build_query($back_arr);
+    }
 
     // Add or update offer on a product
     if ($action === 'save_offer') {
@@ -13,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE products SET is_on_offer=1, sale_price=? WHERE id=?")
                 ->execute([$sale_price, $pid]);
         }
-        header("Location: offers?msg=saved"); exit;
+        header("Location: offers?msg=saved" . $back_qs); exit;
     }
 
     // Remove offer from a product
@@ -21,20 +31,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pid = (int)$_POST['product_id'];
         $pdo->prepare("UPDATE products SET is_on_offer=0, sale_price=NULL WHERE id=?")
             ->execute([$pid]);
-        header("Location: offers?msg=removed"); exit;
+        header("Location: offers?msg=removed" . $back_qs); exit;
     }
 }
 
 include 'includes/header.php';
+require_permission('offers');
 
-// Fetch current offer products
-$offers = $pdo->query("
+// ---------------------------------------------------------------------------
+// Search / filter / sort over the active offers
+// ---------------------------------------------------------------------------
+$search   = trim($_GET['search'] ?? '');
+$category = (int)($_GET['category'] ?? 0);
+$sort     = $_GET['sort'] ?? 'newest';
+
+$where  = ["p.is_on_offer = 1"];
+$params = [];
+
+if ($search !== '') {
+    $where[] = "(p.name LIKE ? OR p.item_code LIKE ?)";
+    $params[] = "%$search%";
+    $params[] = "%$search%";
+}
+
+if ($category > 0) {
+    // A main category also matches products in its subcategories
+    try {
+        $sub_stmt = $pdo->prepare("SELECT id FROM categories WHERE id = ? OR parent_id = ?");
+        $sub_stmt->execute([$category, $category]);
+        $cat_ids = $sub_stmt->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+        $cat_ids = [$category];
+    }
+    $where[] = "p.category_id IN (" . implode(',', array_fill(0, count($cat_ids), '?')) . ")";
+    $params = array_merge($params, $cat_ids);
+}
+
+switch ($sort) {
+    case 'discount_high': $orderSql = " ORDER BY (1 - p.sale_price / NULLIF(p.price, 0)) DESC"; break;
+    case 'discount_low':  $orderSql = " ORDER BY (1 - p.sale_price / NULLIF(p.price, 0)) ASC"; break;
+    case 'price_low':     $orderSql = " ORDER BY p.sale_price ASC"; break;
+    case 'price_high':    $orderSql = " ORDER BY p.sale_price DESC"; break;
+    case 'name_az':       $orderSql = " ORDER BY p.name ASC"; break;
+    default:              $orderSql = " ORDER BY p.id DESC"; $sort = 'newest'; break;
+}
+
+$stmt = $pdo->prepare("
     SELECT p.*, c.name AS cat_name
     FROM products p
     LEFT JOIN categories c ON p.category_id = c.id
-    WHERE p.is_on_offer = 1
-    ORDER BY p.id DESC
-")->fetchAll();
+    WHERE " . implode(" AND ", $where) . $orderSql);
+$stmt->execute($params);
+$offers = $stmt->fetchAll();
+
+$total_offers = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE is_on_offer = 1")->fetchColumn();
+$is_filtered = $search !== '' || $category > 0;
+
+// Category dropdown - main categories with their subcategories indented
+try {
+    $allCats = $pdo->query("SELECT * FROM categories ORDER BY name")->fetchAll();
+    $mainCats = [];
+    $subsByParent = [];
+    $hasParentCol = isset($allCats[0]['parent_id']);
+    foreach ($allCats as $c) {
+        if (!$hasParentCol || $c['parent_id'] === null) $mainCats[] = $c;
+        else $subsByParent[$c['parent_id']][] = $c;
+    }
+} catch (PDOException $e) {
+    $mainCats = [];
+    $subsByParent = [];
+}
+
+// Active filters, embedded in the action forms so redirects keep them
+$filter_qs = http_build_query(array_filter([
+    'search' => $search, 'category' => $category ?: null,
+    'sort' => $sort !== 'newest' ? $sort : null,
+]));
 
 // Fetch all non-offer products for the "add" dropdown
 $all_products = $pdo->query("
@@ -50,7 +122,7 @@ $all_products = $pdo->query("
     <h2 class="text-3xl font-black uppercase italic tracking-tight text-white flex items-center gap-3">
         <span class="material-symbols-outlined text-4xl text-primary">local_offer</span>
         Offers
-        <span class="text-sm font-bold text-slate-500 normal-case italic"><?php echo count($offers); ?> active</span>
+        <span class="text-sm font-bold text-slate-500 normal-case italic"><?php echo $total_offers; ?> active</span>
     </h2>
     <button onclick="document.getElementById('add-offer-panel').classList.toggle('hidden')"
         class="bg-primary text-background-dark font-black uppercase text-sm px-6 py-3 rounded-lg hover:brightness-110 transition-all shadow-lg shadow-primary/20 flex items-center gap-2">
@@ -106,12 +178,56 @@ $all_products = $pdo->query("
     </form>
 </div>
 
+<!-- Search & Filters -->
+<div class="bg-surface-dark rounded-xl border border-border-dark p-4 mb-6">
+    <form method="GET" action="offers" class="flex flex-col lg:flex-row gap-3">
+        <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xl pointer-events-none">search</span>
+            <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Search offers by product name or item code..."
+                   class="w-full bg-background-dark border border-border-dark rounded-lg pl-11 pr-4 py-3 text-white text-sm focus:outline-none focus:border-primary transition-colors">
+        </div>
+        <select name="category" onchange="this.form.submit()" class="bg-background-dark border border-border-dark rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-primary transition-colors cursor-pointer lg:w-56">
+            <option value="">All Categories</option>
+            <?php foreach ($mainCats as $mc): ?>
+            <option value="<?php echo $mc['id']; ?>" <?php echo $category == $mc['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($mc['name']); ?></option>
+                <?php foreach ($subsByParent[$mc['id']] ?? [] as $sc): ?>
+                <option value="<?php echo $sc['id']; ?>" <?php echo $category == $sc['id'] ? 'selected' : ''; ?>>&nbsp;&nbsp;&mdash; <?php echo htmlspecialchars($sc['name']); ?></option>
+                <?php endforeach; ?>
+            <?php endforeach; ?>
+        </select>
+        <select name="sort" onchange="this.form.submit()" class="bg-background-dark border border-border-dark rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-primary transition-colors cursor-pointer lg:w-52">
+            <option value="newest" <?php echo $sort === 'newest' ? 'selected' : ''; ?>>Newest First</option>
+            <option value="discount_high" <?php echo $sort === 'discount_high' ? 'selected' : ''; ?>>Discount: High to Low</option>
+            <option value="discount_low" <?php echo $sort === 'discount_low' ? 'selected' : ''; ?>>Discount: Low to High</option>
+            <option value="price_low" <?php echo $sort === 'price_low' ? 'selected' : ''; ?>>Sale Price: Low to High</option>
+            <option value="price_high" <?php echo $sort === 'price_high' ? 'selected' : ''; ?>>Sale Price: High to Low</option>
+            <option value="name_az" <?php echo $sort === 'name_az' ? 'selected' : ''; ?>>Name: A to Z</option>
+        </select>
+        <button type="submit" class="px-6 py-3 rounded-lg bg-primary text-background-dark font-black uppercase text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">filter_alt</span> Filter
+        </button>
+        <?php if ($is_filtered): ?>
+        <a href="offers" class="px-4 py-3 rounded-lg bg-background-dark border border-border-dark text-slate-400 font-bold text-sm hover:text-red-400 hover:border-red-500/50 transition-all flex items-center justify-center gap-1" title="Clear filters">
+            <span class="material-symbols-outlined text-base">filter_alt_off</span> Reset
+        </a>
+        <?php endif; ?>
+    </form>
+    <p class="text-xs text-slate-500 mt-3 px-1">
+        Showing <strong class="text-slate-400"><?php echo count($offers); ?></strong> of <strong class="text-slate-400"><?php echo $total_offers; ?></strong> active offers<?php echo $is_filtered ? ' (filtered)' : ''; ?>.
+    </p>
+</div>
+
 <!-- Offers Table -->
 <?php if (empty($offers)): ?>
 <div class="bg-surface-dark rounded-xl border border-border-dark p-16 text-center">
-    <span class="material-symbols-outlined text-5xl text-slate-600 mb-3 block">local_offer</span>
+    <span class="material-symbols-outlined text-5xl text-slate-600 mb-3 block"><?php echo $is_filtered ? 'search_off' : 'local_offer'; ?></span>
+    <?php if ($is_filtered): ?>
+    <p class="font-bold text-slate-400">No offers match your search or filters.</p>
+    <a href="offers" class="inline-block mt-3 text-primary font-bold hover:underline text-sm">Clear filters</a>
+    <?php else: ?>
     <p class="font-bold text-slate-400">No active offers yet.</p>
     <p class="text-sm text-slate-600 mt-1">Click "Add Offer" to mark a product as on sale.</p>
+    <?php endif; ?>
 </div>
 <?php else: ?>
 <div class="bg-surface-dark rounded-xl border border-border-dark overflow-hidden">
@@ -146,6 +262,7 @@ $all_products = $pdo->query("
                         <form method="POST" class="flex items-center gap-2" id="edit-form-<?php echo $offer['id']; ?>">
                             <input type="hidden" name="action" value="save_offer">
                             <input type="hidden" name="product_id" value="<?php echo $offer['id']; ?>">
+                            <input type="hidden" name="qs" value="<?php echo htmlspecialchars($filter_qs); ?>">
                             <div class="relative">
                                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold"><?php echo CURRENCY; ?></span>
                                 <input type="number" name="sale_price" step="0.01" min="0.01"
@@ -173,6 +290,7 @@ $all_products = $pdo->query("
                             <form method="POST" onsubmit="return confirm('Remove this offer? The product will remain but the sale price will be cleared.')">
                                 <input type="hidden" name="action" value="remove_offer">
                                 <input type="hidden" name="product_id" value="<?php echo $offer['id']; ?>">
+                                <input type="hidden" name="qs" value="<?php echo htmlspecialchars($filter_qs); ?>">
                                 <button type="submit" class="p-2 text-slate-400 hover:text-red-500 bg-background-dark rounded hover:bg-red-500/10 transition-colors" title="Remove offer">
                                     <span class="material-symbols-outlined text-sm">remove_circle</span>
                                 </button>
@@ -201,7 +319,7 @@ function updatePreview() {
         preview.textContent = pct + '% OFF (was ' + '<?php echo CURRENCY; ?>' + orig.toFixed(2) + ')';
     } else if (orig > 0 && sale >= orig) {
         preview.textContent = 'Sale price must be less than original';
-        preview.style.color = '#f87171';
+        preview.style.color = '#dc2626';
         return;
     } else {
         preview.textContent = '';

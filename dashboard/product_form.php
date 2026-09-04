@@ -2,10 +2,9 @@
 // Must run before any output so header() redirect works
 if (isset($_GET['delete_image'])) {
     session_start();
-    require_once __DIR__ . '/../../config.php';
-    if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
-        header("Location: login"); exit;
-    }
+    require_once __DIR__ . '/../config.php';
+    require_once __DIR__ . '/includes/permissions.php';
+    require_login_and_permission('products');
     $img_id = (int)$_GET['delete_image'];
     $pid    = (int)($_GET['id'] ?? 0);
     $stmt = $pdo->prepare("DELETE FROM product_images WHERE id = ?");
@@ -15,6 +14,7 @@ if (isset($_GET['delete_image'])) {
 }
 
 include 'includes/header.php';
+require_permission('products');
 
 $product = [
     'name' => '', 'description' => '', 'price' => '', 'sale_price' => '', 'category_id' => '',

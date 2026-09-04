@@ -1,8 +1,11 @@
 <?php
+session_start();
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/includes/permissions.php';
 
 // Approve / reject
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['approve_review'])) {
+    require_login_and_permission('reviews');
     $rid    = (int)$_POST['review_id'];
     $status = (int)$_POST['approve'];
     $pdo->prepare("UPDATE reviews SET is_approved = ? WHERE id = ?")->execute([$status, $rid]);
@@ -22,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['approve_review'])) {
 
 // Delete
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_review'])) {
+    require_login_and_permission('reviews');
     $rid = (int)$_POST['review_id'];
     $r = $pdo->prepare("SELECT product_id FROM reviews WHERE id = ?");
     $r->execute([$rid]);
@@ -37,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_review'])) {
 }
 
 include 'includes/header.php';
+require_permission('reviews');
 
 $reviews = $pdo->query("
     SELECT r.*, u.full_name, u.username, u.email, p.name AS product_name

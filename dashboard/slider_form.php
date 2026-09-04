@@ -1,5 +1,6 @@
 <?php
 include 'includes/header.php';
+require_permission('sliders');
 
 // Auto-create table if not exists
 try {

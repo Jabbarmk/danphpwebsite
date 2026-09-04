@@ -1,5 +1,6 @@
 <?php
 include 'includes/header.php';
+require_permission('dashboard');
 
 // Fetch User Count
 $userCount = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();

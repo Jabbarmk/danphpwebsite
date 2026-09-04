@@ -1,12 +1,16 @@
 <?php
+session_start();
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/includes/permissions.php';
 
 if (isset($_GET['action'], $_GET['id']) && $_GET['action'] === 'delete') {
+    require_login_and_permission('categories');
     $pdo->prepare("DELETE FROM categories WHERE id = ?")->execute([(int)$_GET['id']]);
     header("Location: categories"); exit;
 }
 
 include 'includes/header.php';
+require_permission('categories');
 
 $allCats = $pdo->query("SELECT * FROM categories ORDER BY name")->fetchAll();
 
