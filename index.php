@@ -38,13 +38,20 @@ $slideCount = count($slides);
         flex: 1 1 auto;
         min-width: 0;
     }
+    /* Hero fills the rest of the screen below the sticky header, so the
+       menubar + slider together cover exactly one viewport. The 170px
+       constant is the header (~89px) plus the section's own padding; the
+       520px floor keeps short landscape screens usable. */
+    .hero-full {
+        min-height: max(520px, calc(100vh - 170px));
+    }
 </style>
 
 <!-- Hero Slider -->
 <section class="p-4 md:p-6 lg:p-10 relative overflow-hidden">
     <div class="absolute inset-0 bg-pattern pointer-events-none z-0"></div>
     <div class="mx-auto max-w-[1920px] relative z-10">
-        <div class="swiper heroSwiper rounded-3xl overflow-hidden shadow-2xl" style="min-height:600px;">
+        <div class="swiper heroSwiper hero-full rounded-3xl overflow-hidden shadow-2xl">
             <div class="swiper-wrapper">
             <?php foreach ($slides as $slide):
                 // Gradient overlay is opt-in per slide (see dashboard > Sliders > Edit)
@@ -53,7 +60,7 @@ $slideCount = count($slides);
                     : '';
             ?>
             <div class="swiper-slide">
-                <div class="relative min-h-[600px] flex items-center bg-cover bg-center"
+                <div class="relative hero-full flex items-center bg-cover bg-center"
                      style="background-image: <?php echo $gradient; ?>url('<?php echo htmlspecialchars($slide['image']); ?>');">
                     <div class="w-full p-8 md:p-16">
                         <div class="max-w-2xl">
