@@ -109,7 +109,7 @@ $page_title = 'Checkout';
 include 'includes/header.php';
 ?>
 
-<main class="max-w-[1440px] mx-auto px-6 py-12 min-h-screen">
+<main class="max-w-[1920px] mx-auto px-6 py-12 min-h-screen">
     <h1 class="text-3xl font-black uppercase tracking-tight text-primary mb-8">Secure <span class="text-secondary">Checkout</span></h1>
 
     <?php if ($error): ?>

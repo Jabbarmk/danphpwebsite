@@ -148,7 +148,7 @@ try {
 }
 ?>
 
-<main class="max-w-[1440px] mx-auto px-6 py-6 min-h-screen">
+<main class="max-w-[1920px] mx-auto px-6 py-6 min-h-screen">
     <!-- Breadcrumbs -->
     <div class="flex items-center gap-2 text-sm text-text-muted mb-6">
         <a class="hover:text-primary flex items-center gap-1 font-bold" href="./"><span class="material-symbols-outlined text-base">home</span>Home</a>
@@ -391,7 +391,7 @@ if (isset($_SESSION['user_id'])) {
     $user_reviewed = (bool)$cr->fetch();
 }
 ?>
-<section id="reviews-<?php echo $review_pid; ?>" class="max-w-[1440px] mx-auto px-6 py-12">
+<section id="reviews-<?php echo $review_pid; ?>" class="max-w-[1920px] mx-auto px-6 py-12">
     <?php if (!empty($_GET['review_sent'])): ?>
     <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 border border-green-200 flex items-center gap-2 text-sm max-w-xl">
         <span class="material-symbols-outlined text-base">check_circle</span>

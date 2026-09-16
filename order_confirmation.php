@@ -39,7 +39,7 @@ $wa_url = "https://wa.me/?text=" . urlencode($wa_message);
 
 ?>
 
-<main class="max-w-[1440px] mx-auto px-6 py-20 text-center">
+<main class="max-w-[1920px] mx-auto px-6 py-20 text-center">
     <div class="inline-flex items-center justify-center p-6 bg-green-500/20 rounded-full mb-8 animate-bounce">
         <span class="material-symbols-outlined text-6xl text-green-500">check_circle</span>
     </div>

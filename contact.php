@@ -18,7 +18,7 @@ $contact_email_2    = $site_settings['contact_email_2'] ?? '';
 $contact_map_embed  = $site_settings['contact_map_embed'] ?? '';
 ?>
 
-<main class="max-w-[1440px] mx-auto px-6 py-16 min-h-screen">
+<main class="max-w-[1920px] mx-auto px-6 py-16 min-h-screen">
 
     <!-- Contact Banner -->
     <div class="relative overflow-hidden rounded-2xl mb-14 shadow-xl" style="min-height:180px;">

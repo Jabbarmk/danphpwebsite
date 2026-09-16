@@ -66,7 +66,7 @@ $page_title = $product['name'];
 include 'includes/header.php';
 ?>
 
-<div class="max-w-[1440px] mx-auto px-6 py-8 min-h-screen">
+<div class="max-w-[1920px] mx-auto px-6 py-8 min-h-screen">
 
     <!-- Breadcrumb -->
     <div class="flex items-center gap-2 text-sm text-text-muted mb-8 flex-wrap">

@@ -15,7 +15,7 @@ try {
 }
 ?>
 
-<div class="max-w-[1440px] mx-auto px-6 py-8">
+<div class="max-w-[1920px] mx-auto px-6 py-8">
     <!-- Header -->
     <div class="flex items-center gap-2 text-sm text-text-muted mb-8">
         <a class="hover:text-primary flex items-center gap-1 font-bold" href="./"><span class="material-symbols-outlined text-base">home</span>Home</a>

@@ -80,7 +80,7 @@ if (isset($_SESSION['quote_list'])) {
 <div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
 <!-- Top Navigation -->
 <header class="sticky top-0 z-50 w-full border-b border-solid border-border-light bg-surface-light/95 backdrop-blur-md px-6 md:px-10 py-4 shadow-sm">
-    <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-8">
+    <div class="mx-auto flex max-w-[1920px] items-center justify-between gap-8">
         <!-- Logo -->
         <a href="./" class="flex items-center gap-2 shrink-0">
             <img src="<?php echo htmlspecialchars(!empty($site_settings['site_logo']) ? $site_settings['site_logo'] : 'logo.png'); ?>" alt="<?php echo htmlspecialchars(SITE_TITLE); ?> Logo" class="h-14 w-auto object-contain" />

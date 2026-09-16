@@ -43,7 +43,7 @@ $slideCount = count($slides);
 <!-- Hero Slider -->
 <section class="p-4 md:p-6 lg:p-10 relative overflow-hidden">
     <div class="absolute inset-0 bg-pattern pointer-events-none z-0"></div>
-    <div class="mx-auto max-w-[1440px] relative z-10">
+    <div class="mx-auto max-w-[1920px] relative z-10">
         <div class="swiper heroSwiper rounded-3xl overflow-hidden shadow-2xl" style="min-height:600px;">
             <div class="swiper-wrapper">
             <?php foreach ($slides as $slide):
@@ -115,7 +115,7 @@ $slideCount = count($slides);
 
 <!-- Trust Bar -->
 <section class="px-6 md:px-10 py-12 border-y border-border-light bg-white/50 backdrop-blur-sm">
-    <div class="mx-auto max-w-[1440px] grid grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="mx-auto max-w-[1920px] grid grid-cols-2 lg:grid-cols-4 gap-8">
         <div class="flex items-center gap-4 group">
             <div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                 <span class="material-symbols-outlined text-2xl">local_shipping</span>
@@ -186,7 +186,7 @@ $slideCount = count($slides);
 
 <!-- About Dan Trading -->
 <section class="px-6 md:px-10 py-20 bg-surface-light">
-    <div class="mx-auto max-w-[1440px]">
+    <div class="mx-auto max-w-[1920px]">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div class="relative overflow-hidden rounded-3xl shadow-2xl aspect-[4/3]">
                 <img src="<?php echo htmlspecialchars(!empty($site_settings['about_image']) ? $site_settings['about_image'] : 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=800&q=80'); ?>" alt="Dan Trading Warehouse" class="w-full h-full object-cover" />
@@ -226,7 +226,7 @@ $slideCount = count($slides);
 
 <!-- Categories Carousel -->
 <section class="px-6 md:px-10 py-20 bg-surface-light">
-    <div class="mx-auto max-w-[1440px]">
+    <div class="mx-auto max-w-[1920px]">
         <div class="flex items-end justify-between mb-12">
             <div>
                 <h2 class="text-3xl font-black uppercase tracking-tight text-primary">Browse <span class="text-secondary">Categories</span></h2>
@@ -284,7 +284,7 @@ $slideCount = count($slides);
 <!-- Featured Products -->
 <section class="px-6 md:px-10 py-20 relative">
     <div class="absolute inset-0 bg-secondary/5 -skew-y-1 transform origin-top-left pointer-events-none"></div>
-    <div class="mx-auto max-w-[1440px] relative z-10">
+    <div class="mx-auto max-w-[1920px] relative z-10">
         <div class="mb-12 text-center">
             <h2 class="text-3xl font-black uppercase tracking-tight text-primary">Our <span class="text-secondary">Products</span></h2>
             <p class="text-text-muted mt-3 font-medium text-lg">Top quality picks for your business</p>
@@ -371,7 +371,7 @@ try {
 ?>
 <?php if (!empty($offerProducts)): ?>
 <section class="px-6 md:px-10 py-20 bg-red-50/50">
-    <div class="mx-auto max-w-[1440px]">
+    <div class="mx-auto max-w-[1920px]">
         <div class="flex items-end justify-between mb-12">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 mb-3 rounded-full bg-red-100 text-red-600 text-[10px] font-black uppercase tracking-widest">
@@ -443,7 +443,7 @@ try {
 
 <!-- Promotional Banner -->
 <section class="px-6 md:px-10 py-16">
-    <div class="mx-auto max-w-[1440px]">
+    <div class="mx-auto max-w-[1920px]">
         <div class="relative overflow-hidden rounded-3xl bg-primary flex flex-col md:flex-row items-center p-10 md:p-16 gap-8 shadow-2xl">
             <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
             <div class="absolute -right-20 -bottom-40 w-80 h-80 bg-secondary rounded-full blur-3xl opacity-30"></div>

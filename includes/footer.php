@@ -1,7 +1,7 @@
 </main>
 <!-- Footer -->
 <footer class="bg-surface-light border-t border-border-light px-6 md:px-10 py-16">
-    <div class="mx-auto max-w-[1440px]">
+    <div class="mx-auto max-w-[1920px]">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
             <div class="flex flex-col gap-6">
                 <!-- Logo -->
