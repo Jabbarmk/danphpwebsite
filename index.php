@@ -305,6 +305,7 @@ $slideCount = count($slides);
                     $stmt = $pdo->query("SELECT p.*, c.name as cat_name FROM products p JOIN categories c ON p.category_id = c.id ORDER BY p.rating DESC LIMIT 12");
                 }
                 while ($product = $stmt->fetch()) {
+                    $fp_in_stock = product_in_stock($product);
             ?>
             <div class="swiper-slide h-auto">
                 <div class="group flex flex-col rounded-2xl bg-white border border-border-light overflow-hidden transition-all hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-1 h-full">
@@ -313,7 +314,9 @@ $slideCount = count($slides);
                              onclick="openQuickView(<?php echo $product['id']; ?>)"
                              src="<?php echo $product['image']; ?>"
                              alt="<?php echo htmlspecialchars($product['name']); ?>"/>
-                        <?php if ($product['sale_price']): ?>
+                        <?php if (!$fp_in_stock): ?>
+                        <span class="absolute top-4 left-4 rounded-full bg-gray-800 px-3 py-1 text-[10px] font-black uppercase text-white tracking-widest shadow-sm">Out of Stock</span>
+                        <?php elseif ($product['sale_price']): ?>
                         <span class="absolute top-4 left-4 rounded-full bg-red-500 px-3 py-1 text-[10px] font-black uppercase text-white tracking-widest shadow-sm">Sale</span>
                         <?php endif; ?>
                         <button type="button" onclick="openQuickView(<?php echo $product['id']; ?>)"
@@ -333,10 +336,17 @@ $slideCount = count($slides);
                                     <span class="text-lg font-black text-primary"><?php echo CURRENCY . number_format($product['price'], 2); ?></span>
                                 <?php endif; ?>
                             </div>
+                            <?php if ($fp_in_stock): ?>
                             <button type="button" onclick="addToCart(<?php echo $product['id']; ?>)"
                                     class="h-10 w-10 rounded-lg bg-surface-dark flex items-center justify-center text-text-main hover:bg-primary hover:text-white transition-colors">
                                 <span class="material-symbols-outlined">add_shopping_cart</span>
                             </button>
+                            <?php else: ?>
+                            <button type="button" onclick="notifyStock(<?php echo $product['id']; ?>, this)" title="Email me when back in stock"
+                                    class="h-10 px-3 rounded-lg bg-gray-800 flex items-center justify-center gap-1 text-white hover:bg-primary transition-colors text-xs font-bold uppercase">
+                                <span class="material-symbols-outlined text-base">notifications</span>Notify
+                            </button>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -395,10 +405,13 @@ try {
             <div class="swiper-wrapper">
             <?php foreach ($offerProducts as $op):
                 $disc = $op['price'] > 0 ? round((1 - $op['sale_price'] / $op['price']) * 100) : 0;
+                $op_in_stock = product_in_stock($op);
             ?>
             <div class="swiper-slide h-auto">
                 <div class="group flex flex-col rounded-2xl bg-white border border-border-light overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full relative">
-                    <?php if ($disc > 0): ?>
+                    <?php if (!$op_in_stock): ?>
+                    <div class="absolute top-3 left-3 z-10 bg-gray-800 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow uppercase">Out of Stock</div>
+                    <?php elseif ($disc > 0): ?>
                     <div class="absolute top-3 left-3 z-10 bg-red-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow"><?php echo $disc; ?>% OFF</div>
                     <?php endif; ?>
                     <div class="relative aspect-square overflow-hidden bg-background-light p-4 cursor-pointer" onclick="openQuickView(<?php echo $op['id']; ?>)">
@@ -416,10 +429,17 @@ try {
                                 <span class="text-xl font-black text-red-500"><?php echo CURRENCY . number_format($op['sale_price'], 2); ?></span>
                                 <span class="text-xs line-through text-text-muted"><?php echo CURRENCY . number_format($op['price'], 2); ?></span>
                             </div>
+                            <?php if ($op_in_stock): ?>
                             <button onclick="addToCart(<?php echo $op['id']; ?>)"
                                     class="h-10 w-10 flex items-center justify-center bg-red-50 hover:bg-red-500 text-red-500 hover:text-white rounded-lg transition-colors">
                                 <span class="material-symbols-outlined">add_shopping_cart</span>
                             </button>
+                            <?php else: ?>
+                            <button onclick="notifyStock(<?php echo $op['id']; ?>, this)" title="Email me when back in stock"
+                                    class="h-10 px-3 flex items-center justify-center gap-1 bg-gray-800 hover:bg-primary text-white rounded-lg transition-colors text-xs font-bold uppercase">
+                                <span class="material-symbols-outlined text-base">notifications</span>Notify
+                            </button>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>

@@ -16,9 +16,13 @@ if (isset($_GET['delete_image'])) {
 include 'includes/header.php';
 require_permission('products');
 
+// Stock column: NULL = not tracked (always purchasable), number = remaining qty.
+// Added after the products table first shipped - ignore when it already exists.
+try { $pdo->exec("ALTER TABLE products ADD COLUMN stock INT DEFAULT NULL AFTER sale_price"); } catch (PDOException $e) {}
+
 $product = [
     'name' => '', 'description' => '', 'price' => '', 'sale_price' => '', 'category_id' => '',
-    'image' => '', 'is_featured' => 0, 'is_on_offer' => 0, 'item_code' => ''
+    'image' => '', 'is_featured' => 0, 'is_on_offer' => 0, 'item_code' => '', 'stock' => ''
 ];
 $is_edit = false;
 $product_images = [];
@@ -63,58 +67,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $category_id = $_POST['category_id'];
     $is_on_offer = isset($_POST['is_on_offer']) ? 1 : 0;
     $item_code = trim($_POST['item_code'] ?? '');
+    // Blank stock field = not tracked (stored as NULL)
+    $stock = ($_POST['stock'] ?? '') === '' ? null : max(0, (int)$_POST['stock']);
+    $old_stock = $is_edit ? $product['stock'] : null;
     $image = $product['image'];
     
-    // Handle Main Image Upload
-    if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
-        $upload_dir = '../uploads/';
-        if (!file_exists($upload_dir)) mkdir($upload_dir, 0777, true);
-        
-        $file_name = time() . '_main_' . basename($_FILES['image']['name']);
-        $target_file = $upload_dir . $file_name;
-        
-        // Validate file type
-        $imageFileType = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $valid_extensions = array("jpg", "jpeg", "png", "gif", "webp");
-        
-        if (in_array($imageFileType, $valid_extensions)) {
-            if (move_uploaded_file($_FILES['image']['tmp_name'], $target_file)) {
-                $image = 'uploads/' . $file_name;
-            }
-        }
+    // Handle Main Image Upload - compressed and converted to WebP
+    require_once __DIR__ . '/includes/image_upload.php';
+    if (isset($_FILES['image'])) {
+        $saved = save_uploaded_image($_FILES['image'], 'main');
+        if ($saved) $image = $saved;
     }
 
     $product_id = $_GET['id'] ?? null;
     $is_featured = isset($_POST['is_featured']) ? 1 : 0;
 
     if ($is_edit) {
-        $stmt = $pdo->prepare("UPDATE products SET name=?, description=?, price=?, sale_price=?, category_id=?, image=?, is_featured=?, is_on_offer=?, item_code=? WHERE id=?");
-        $stmt->execute([$name, $description, $price, $sale_price, $category_id, $image, $is_featured, $is_on_offer, $item_code ?: null, $product_id]);
+        $stmt = $pdo->prepare("UPDATE products SET name=?, description=?, price=?, sale_price=?, stock=?, category_id=?, image=?, is_featured=?, is_on_offer=?, item_code=? WHERE id=?");
+        $stmt->execute([$name, $description, $price, $sale_price, $stock, $category_id, $image, $is_featured, $is_on_offer, $item_code ?: null, $product_id]);
     } else {
-        $stmt = $pdo->prepare("INSERT INTO products (name, description, price, sale_price, category_id, image, is_featured, is_on_offer, item_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$name, $description, $price, $sale_price, $category_id, $image, $is_featured, $is_on_offer, $item_code ?: null]);
+        $stmt = $pdo->prepare("INSERT INTO products (name, description, price, sale_price, stock, category_id, image, is_featured, is_on_offer, item_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$name, $description, $price, $sale_price, $stock, $category_id, $image, $is_featured, $is_on_offer, $item_code ?: null]);
         $product_id = $pdo->lastInsertId();
     }
+
+    // Restocked (was tracked at 0, now above 0): email everyone who asked to
+    // be notified when this product comes back
+    if ($old_stock !== null && (int)$old_stock <= 0 && $stock !== null && $stock > 0) {
+        require_once __DIR__ . '/../includes/mailer.php';
+        email_stock_alerts($pdo, [
+            'id' => $product_id, 'name' => $name,
+            'price' => $price, 'sale_price' => $sale_price,
+        ]);
+    }
     
-    // Handle Multiple Additional Images Upload
+    // Handle Multiple Additional Images Upload - compressed and converted to WebP
     if (isset($_FILES['additional_images'])) {
-        $upload_dir = '../uploads/';
-        if (!file_exists($upload_dir)) mkdir($upload_dir, 0777, true);
-
         foreach ($_FILES['additional_images']['tmp_name'] as $key => $tmp_name) {
-            if ($_FILES['additional_images']['error'][$key] === 0) {
-                $file_name = time() . '_' . $key . '_' . basename($_FILES['additional_images']['name'][$key]);
-                $target_file = $upload_dir . $file_name;
-                $imageFileType = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-                $valid_extensions = array("jpg", "jpeg", "png", "gif", "webp");
-
-                if (in_array($imageFileType, $valid_extensions)) {
-                    if (move_uploaded_file($tmp_name, $target_file)) {
-                        $image_path = 'uploads/' . $file_name;
-                        $stmt = $pdo->prepare("INSERT INTO product_images (product_id, image_path) VALUES (?, ?)");
-                        $stmt->execute([$product_id, $image_path]);
-                    }
-                }
+            $one = [
+                'name'     => $_FILES['additional_images']['name'][$key],
+                'tmp_name' => $tmp_name,
+                'error'    => $_FILES['additional_images']['error'][$key],
+            ];
+            $image_path = save_uploaded_image($one, (string)$key);
+            if ($image_path) {
+                $stmt = $pdo->prepare("INSERT INTO product_images (product_id, image_path) VALUES (?, ?)");
+                $stmt->execute([$product_id, $image_path]);
             }
         }
     }
@@ -163,6 +161,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div>
                 <label class="block text-sm font-bold text-slate-400 mb-2">Sale Price (<?php echo CURRENCY; ?>)</label>
                 <input type="number" step="0.01" name="sale_price" value="<?php echo htmlspecialchars($product['sale_price']); ?>" class="w-full bg-background-dark border border-border-dark rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-slate-400 mb-2">Stock Quantity</label>
+                <input type="number" min="0" name="stock" value="<?php echo $product['stock'] === null ? '' : htmlspecialchars((string)$product['stock']); ?>" placeholder="Leave blank = not tracked" class="w-full bg-background-dark border border-border-dark rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors">
+                <p class="text-xs text-slate-500 mt-1">Blank = always in stock. <strong class="text-slate-400">0</strong> = shown as Out of Stock (customers can't order it, but can still request it on the Wholesale page). Raising it from 0 emails everyone who tapped "Notify Me".</p>
             </div>
 
             <div>

@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'config.php';
+require_once 'includes/functions.php';
 require_once 'includes/mailer.php';
 
 // Check if cart is empty
@@ -26,18 +27,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $pdo->beginTransaction();
 
-            // Calculate total
+            // Calculate total - refuse the order if anything has gone out of
+            // stock since it was added to the cart
             $total_amount = 0;
             $cart_items = [];
+            $oos_names = [];
             foreach ($_SESSION['cart'] as $pid => $qty) {
                 $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ?");
                 $stmt->execute([$pid]);
                 $product = $stmt->fetch();
                 if ($product) {
+                    if (!product_in_stock($product)) {
+                        $oos_names[] = $product['name'];
+                        continue;
+                    }
                     $price = $product['sale_price'] ?? $product['price'];
                     $total_amount += $price * $qty;
                     $cart_items[] = ['product' => $product, 'qty' => $qty, 'price' => $price];
                 }
+            }
+            if (!empty($oos_names)) {
+                throw new Exception("These items are out of stock, please remove them from your cart: " . implode(', ', $oos_names));
+            }
+            if (empty($cart_items)) {
+                throw new Exception("Your cart has no available items.");
             }
 
             // Insert Order
@@ -51,10 +64,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $order_id = $pdo->lastInsertId();
 
-            // Insert Items
+            // Insert Items + deduct tracked stock (untracked NULL stock is left alone)
             $stmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)");
+            $dec = null;
+            try {
+                $dec = $pdo->prepare("UPDATE products SET stock = GREATEST(stock - ?, 0) WHERE id = ? AND stock IS NOT NULL");
+            } catch (PDOException $e) {}
             foreach ($cart_items as $item) {
                 $stmt->execute([$order_id, $item['product']['id'], $item['qty'], $item['price']]);
+                if ($dec) { try { $dec->execute([$item['qty'], $item['product']['id']]); } catch (PDOException $e) {} }
             }
 
             $pdo->commit();
@@ -109,7 +127,7 @@ $page_title = 'Checkout';
 include 'includes/header.php';
 ?>
 
-<main class="max-w-[1920px] mx-auto px-6 py-12 min-h-screen">
+<main class="max-w-[1440px] mx-auto px-6 py-12 min-h-screen">
     <h1 class="text-3xl font-black uppercase tracking-tight text-primary mb-8">Secure <span class="text-secondary">Checkout</span></h1>
 
     <?php if ($error): ?>

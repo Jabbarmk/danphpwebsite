@@ -15,7 +15,7 @@ try {
 }
 ?>
 
-<div class="max-w-[1920px] mx-auto px-6 py-8">
+<div class="max-w-[1440px] mx-auto px-6 py-8">
     <!-- Header -->
     <div class="flex items-center gap-2 text-sm text-text-muted mb-8">
         <a class="hover:text-primary flex items-center gap-1 font-bold" href="./"><span class="material-symbols-outlined text-base">home</span>Home</a>
@@ -56,10 +56,15 @@ try {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         <?php foreach ($offers as $p):
             $discount = $p['price'] > 0 ? round((1 - $p['sale_price'] / $p['price']) * 100) : 0;
+            $in_stock = product_in_stock($p);
         ?>
         <div class="group bg-white rounded-2xl border border-border-light overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative">
-            <!-- Discount Badge -->
-            <?php if ($discount > 0): ?>
+            <!-- Discount / Stock Badge -->
+            <?php if (!$in_stock): ?>
+            <div class="absolute top-4 left-4 z-10 bg-gray-800 text-white text-xs font-black px-2.5 py-1 rounded-full shadow-md uppercase">
+                Out of Stock
+            </div>
+            <?php elseif ($discount > 0): ?>
             <div class="absolute top-4 left-4 z-10 bg-red-500 text-white text-xs font-black px-2.5 py-1 rounded-full shadow-md">
                 <?php echo $discount; ?>% OFF
             </div>
@@ -90,11 +95,18 @@ try {
                         <span class="text-2xl font-black text-red-500"><?php echo CURRENCY . number_format($p['sale_price'], 2); ?></span>
                         <span class="text-xs text-text-muted line-through"><?php echo CURRENCY . number_format($p['price'], 2); ?></span>
                     </div>
-                    <!-- Add to cart -->
+                    <!-- Add to cart / Notify -->
+                    <?php if ($in_stock): ?>
                     <button onclick="addToCart(<?php echo $p['id']; ?>)"
                             class="h-10 w-10 flex items-center justify-center bg-red-50 hover:bg-red-500 text-red-500 hover:text-white rounded-lg transition-colors shadow-sm">
                         <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
                     </button>
+                    <?php else: ?>
+                    <button onclick="notifyStock(<?php echo $p['id']; ?>, this)" title="Email me when back in stock"
+                            class="h-10 px-3 flex items-center justify-center gap-1.5 bg-gray-800 hover:bg-primary text-white rounded-lg transition-colors shadow-sm text-xs font-bold uppercase">
+                        <span class="material-symbols-outlined text-base">notifications</span>Notify
+                    </button>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

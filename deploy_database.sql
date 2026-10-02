@@ -135,7 +135,25 @@ CREATE TABLE IF NOT EXISTS quotation_lines (
 
 
 -- ----------------------------------------------------------------------------
--- 5. Settings
+-- 5. Stock management
+--    products.stock: NULL = not tracked (always purchasable), number = qty,
+--    0 = shown as Out of Stock. stock_alerts holds "notify me" subscriptions.
+-- ----------------------------------------------------------------------------
+ALTER TABLE products ADD COLUMN IF NOT EXISTS stock INT DEFAULT NULL AFTER sale_price;
+
+CREATE TABLE IF NOT EXISTS stock_alerts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    user_id INT DEFAULT NULL,
+    email VARCHAR(150) NOT NULL,
+    notified_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_alert (product_id, email)
+);
+
+
+-- ----------------------------------------------------------------------------
+-- 6. Settings
 --    Nothing to insert here: the new keys (site_logo, products_cover,
 --    offers_cover, contact_cover, wholesale_cover, about_image,
 --    quotation_terms) are created automatically the first time you save them

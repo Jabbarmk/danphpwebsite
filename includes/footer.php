@@ -1,7 +1,7 @@
 </main>
 <!-- Footer -->
 <footer class="bg-surface-light border-t border-border-light px-6 md:px-10 py-16">
-    <div class="mx-auto max-w-[1920px]">
+    <div class="mx-auto <?php echo $container_max ?? 'max-w-[1440px]'; ?>">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
             <div class="flex flex-col gap-6">
                 <!-- Logo -->
@@ -61,5 +61,28 @@
     </div>
 </footer>
 </div>
+<script>
+// "Notify me when back in stock" - logged-in customers subscribe with one tap;
+// guests are sent to the login page first.
+function notifyStock(pid, btn) {
+    fetch('stock_notify.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'product_id=' + pid
+    }).then(function (r) {
+        if (r.status === 401) {
+            window.location.href = 'login?redirect=' + encodeURIComponent('product?id=' + pid);
+            return null;
+        }
+        return r.json();
+    }).then(function (data) {
+        if (data && data.ok && btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined text-base">mark_email_read</span>We\'ll notify you';
+            btn.classList.add('opacity-70', 'cursor-default');
+        }
+    }).catch(function () {});
+}
+</script>
 </body>
 </html>

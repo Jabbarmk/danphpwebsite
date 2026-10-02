@@ -45,7 +45,7 @@
                                 <input type="number" name="quantity" value="1" min="1" class="w-full bg-background-light border border-border-light rounded-lg px-4 py-3 text-text-main font-bold text-center focus:ring-primary focus:border-primary outline-none">
                             </div>
                         </div>
-                        <button type="submit" class="flex-1 bg-primary text-white font-black uppercase tracking-wider rounded-lg hover:shadow-lg hover:-translate-y-1 transition-all flex items-center justify-center gap-2 mt-auto h-[50px]">
+                        <button type="submit" id="qv-add-btn" class="flex-1 bg-primary text-white font-black uppercase tracking-wider rounded-lg hover:shadow-lg hover:-translate-y-1 transition-all flex items-center justify-center gap-2 mt-auto h-[50px]">
                             Add to Cart
                             <span class="material-symbols-outlined">shopping_cart</span>
                         </button>
@@ -92,6 +92,18 @@
                     ratingContainer.appendChild(span);
                 }
                 document.getElementById('qv-reviews').textContent = `(${data.reviews_count} Reviews)`;
+
+                // Out-of-stock products can't be ordered from the quick view
+                const addBtn = document.getElementById('qv-add-btn');
+                const outOfStock = data.stock !== null && data.stock !== undefined && parseInt(data.stock) <= 0;
+                addBtn.disabled = outOfStock;
+                if (outOfStock) {
+                    addBtn.innerHTML = 'Out of Stock <span class="material-symbols-outlined">production_quantity_limits</span>';
+                    addBtn.classList.add('!bg-gray-400', 'cursor-not-allowed');
+                } else {
+                    addBtn.innerHTML = 'Add to Cart <span class="material-symbols-outlined">shopping_cart</span>';
+                    addBtn.classList.remove('!bg-gray-400', 'cursor-not-allowed');
+                }
 
                 const mainImg = document.getElementById('qv-main-image');
                 const thumbContainer = document.getElementById('qv-thumbnails');

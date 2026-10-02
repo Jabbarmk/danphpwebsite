@@ -3,6 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/functions.php';
 
 // Cart count logic
 $cart_count = 0;
@@ -17,6 +18,11 @@ $quote_count = 0;
 if (isset($_SESSION['quote_list'])) {
     $quote_count = array_sum($_SESSION['quote_list']);
 }
+
+// The home page runs full width (its hero fills the screen); every other page
+// keeps the classic contained layout. Header and footer follow suit.
+$is_home = !$is_wholesale && basename($_SERVER['PHP_SELF']) == 'index.php';
+$container_max = $is_home ? 'max-w-[1920px]' : 'max-w-[1440px]';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -80,7 +86,7 @@ if (isset($_SESSION['quote_list'])) {
 <div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
 <!-- Top Navigation -->
 <header class="sticky top-0 z-50 w-full border-b border-solid border-border-light bg-surface-light/95 backdrop-blur-md px-6 md:px-10 py-4 shadow-sm">
-    <div class="mx-auto flex max-w-[1920px] items-center justify-between gap-8">
+    <div class="mx-auto flex <?php echo $container_max; ?> items-center justify-between gap-8">
         <!-- Logo -->
         <a href="./" class="flex items-center gap-2 shrink-0">
             <img src="<?php echo htmlspecialchars(!empty($site_settings['site_logo']) ? $site_settings['site_logo'] : 'logo.png'); ?>" alt="<?php echo htmlspecialchars(SITE_TITLE); ?> Logo" class="h-14 w-auto object-contain" />

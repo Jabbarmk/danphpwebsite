@@ -113,6 +113,53 @@ function email_order_customer(int $order_id, array $order, array $items): void {
     send_email($order['customer_email'], $order['customer_name'], $subject, $body);
 }
 
+/**
+ * Email everyone who subscribed to a "notify me" alert for this product.
+ * Called from the dashboard when a product's stock goes from 0 back to
+ * positive. Each alert is only ever sent once (notified_at gets stamped).
+ */
+function email_stock_alerts(PDO $pdo, array $product): int {
+    try {
+        $stmt = $pdo->prepare("SELECT * FROM stock_alerts WHERE product_id = ? AND notified_at IS NULL");
+        $stmt->execute([$product['id']]);
+        $alerts = $stmt->fetchAll();
+    } catch (PDOException $e) {
+        return 0;
+    }
+    if (!$alerts) return 0;
+
+    $title = SITE_TITLE;
+    $name  = htmlspecialchars($product['name']);
+    $price = CURRENCY . number_format($product['sale_price'] ?: $product['price'], 2);
+    $link  = 'https://daralnahdatrading.com/product?id=' . (int)$product['id'];
+    $subject = $product['name'] . " is back in stock — " . SITE_TITLE;
+    $body = "<!DOCTYPE html><html><body style='font-family:sans-serif;background:#f5f5f5;margin:0;padding:20px;'>
+    <div style='max-width:600px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);'>
+        <div style='background:#9a3412;padding:24px 32px;'>
+            <h1 style='color:#fff;margin:0;font-size:22px;'>{$title}</h1>
+            <p style='color:#fed7aa;margin:4px 0 0;font-size:14px;'>Back in Stock</p>
+        </div>
+        <div style='padding:32px;'>
+            <p style='color:#555;'>Good news! The product you asked to be notified about is available again:</p>
+            <h2 style='color:#9a3412;margin:16px 0 4px;'>{$name}</h2>
+            <p style='color:#333;font-weight:bold;font-size:18px;margin:0 0 20px;'>{$price}</p>
+            <a href='{$link}' style='display:inline-block;background:#ea580c;color:#fff;text-decoration:none;font-weight:bold;padding:12px 28px;border-radius:999px;'>Shop Now</a>
+            <p style='color:#999;font-size:12px;margin-top:24px;'>Stock is limited - order soon to avoid missing out again.</p>
+        </div>
+        <div style='background:#f9f9f9;padding:16px 32px;text-align:center;font-size:12px;color:#aaa;'>
+            &copy; " . date('Y') . " {$title}. All rights reserved.
+        </div>
+    </div></body></html>";
+
+    $mark = $pdo->prepare("UPDATE stock_alerts SET notified_at = NOW() WHERE id = ?");
+    $sent = 0;
+    foreach ($alerts as $a) {
+        if (send_email($a['email'], $a['email'], $subject, $body)) $sent++;
+        $mark->execute([$a['id']]); // one shot per subscription either way
+    }
+    return $sent;
+}
+
 function email_quote_admin(int $quote_id, array $quote, array $items): void {
     $subject = "Quotation Request #$quote_id — " . SITE_TITLE;
     $body = _quote_email_html($quote_id, $quote, $items, true);

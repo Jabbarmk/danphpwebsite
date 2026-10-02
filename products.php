@@ -148,7 +148,7 @@ try {
 }
 ?>
 
-<main class="max-w-[1920px] mx-auto px-6 py-6 min-h-screen">
+<main class="max-w-[1440px] mx-auto px-6 py-6 min-h-screen">
     <!-- Breadcrumbs -->
     <div class="flex items-center gap-2 text-sm text-text-muted mb-6">
         <a class="hover:text-primary flex items-center gap-1 font-bold" href="./"><span class="material-symbols-outlined text-base">home</span>Home</a>
@@ -249,15 +249,17 @@ try {
                         <a href="products" class="inline-block mt-4 text-primary font-bold hover:underline">Clear Filters</a>
                     </div>
                 <?php else: ?>
-                    <?php foreach ($products as $i => $product): ?>
+                    <?php foreach ($products as $i => $product): $in_stock = product_in_stock($product); ?>
                     <div class="group bg-white rounded-2xl border border-border-light overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                         <a href="product?id=<?php echo $product['id']; ?>" class="relative aspect-square overflow-hidden bg-background-light p-4 block">
-                            <img class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500"
+                            <img class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500 <?php echo $in_stock ? '' : 'grayscale opacity-75'; ?>"
                                  src="<?php echo $product['image']; ?>"
                                  alt="<?php echo htmlspecialchars($product['name']); ?>"
                                  <?php // the first row is above the fold, everything below it waits until scrolled to ?>
                                  loading="<?php echo $i < 3 ? 'eager' : 'lazy'; ?>" decoding="async"/>
-                            <?php if($product['sale_price']): ?>
+                            <?php if (!$in_stock): ?>
+                            <span class="absolute top-3 left-3 bg-gray-800 text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-sm tracking-wide">Out of Stock</span>
+                            <?php elseif($product['sale_price']): ?>
                             <span class="absolute top-3 left-3 bg-red-500 text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-sm tracking-wide">Sale</span>
                             <?php endif; ?>
                             <div class="absolute inset-x-0 bottom-4 flex justify-center opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">
@@ -287,12 +289,18 @@ try {
                                     <?php endif; ?>
                                 </div>
                                 <div class="flex gap-2">
+                                    <?php if ($in_stock): ?>
                                     <a href="product?id=<?php echo $product['id']; ?>#reviews" class="h-10 w-10 flex items-center justify-center bg-surface-dark hover:bg-secondary hover:text-white text-text-main rounded-lg transition-colors shadow-sm" title="Write a Review">
                                         <span class="material-symbols-outlined text-xl">star</span>
                                     </a>
                                     <button onclick="addToCart(<?php echo $product['id']; ?>)" class="h-10 w-10 flex items-center justify-center bg-surface-dark hover:bg-primary text-text-main hover:text-white rounded-lg transition-colors shadow-sm">
                                         <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
                                     </button>
+                                    <?php else: ?>
+                                    <button onclick="notifyStock(<?php echo $product['id']; ?>, this)" class="h-10 px-3 flex items-center justify-center gap-1.5 bg-gray-800 hover:bg-primary text-white rounded-lg transition-colors shadow-sm text-xs font-bold uppercase" title="Email me when back in stock">
+                                        <span class="material-symbols-outlined text-base">notifications</span>Notify Me
+                                    </button>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -391,7 +399,7 @@ if (isset($_SESSION['user_id'])) {
     $user_reviewed = (bool)$cr->fetch();
 }
 ?>
-<section id="reviews-<?php echo $review_pid; ?>" class="max-w-[1920px] mx-auto px-6 py-12">
+<section id="reviews-<?php echo $review_pid; ?>" class="max-w-[1440px] mx-auto px-6 py-12">
     <?php if (!empty($_GET['review_sent'])): ?>
     <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 border border-green-200 flex items-center gap-2 text-sm max-w-xl">
         <span class="material-symbols-outlined text-base">check_circle</span>

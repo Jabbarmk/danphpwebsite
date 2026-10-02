@@ -1,6 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
 require_once 'config.php';
+require_once 'includes/functions.php';
 
 // Handle review submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_review'])) {
@@ -61,12 +62,23 @@ if ($product['cat_id']) {
 $price      = $product['sale_price'] ?? $product['price'];
 $has_sale   = !empty($product['sale_price']) && $product['sale_price'] < $product['price'];
 $discount   = $has_sale ? round((1 - $product['sale_price'] / $product['price']) * 100) : 0;
+$in_stock   = product_in_stock($product);
+
+// Has this logged-in customer already asked to be notified?
+$already_subscribed = false;
+if (!$in_stock && isset($_SESSION['user_id'], $_SESSION['role']) && $_SESSION['role'] === 'user') {
+    try {
+        $sa = $pdo->prepare("SELECT sa.id FROM stock_alerts sa JOIN users u ON u.email = sa.email WHERE sa.product_id = ? AND u.id = ? AND sa.notified_at IS NULL");
+        $sa->execute([$id, $_SESSION['user_id']]);
+        $already_subscribed = (bool)$sa->fetch();
+    } catch (PDOException $e) {}
+}
 
 $page_title = $product['name'];
 include 'includes/header.php';
 ?>
 
-<div class="max-w-[1920px] mx-auto px-6 py-8 min-h-screen">
+<div class="max-w-[1440px] mx-auto px-6 py-8 min-h-screen">
 
     <!-- Breadcrumb -->
     <div class="flex items-center gap-2 text-sm text-text-muted mb-8 flex-wrap">
@@ -134,6 +146,7 @@ include 'includes/header.php';
                 <?php endif; ?>
             </div>
 
+            <?php if ($in_stock): ?>
             <!-- Add to Cart -->
             <div class="flex items-center gap-4 pt-4 border-t border-border-light">
                 <div class="flex items-center border border-border-light rounded-full overflow-hidden bg-white shadow-sm">
@@ -149,6 +162,36 @@ include 'includes/header.php';
                     <span class="material-symbols-outlined">shopping_cart</span>
                 </a>
             </div>
+            <?php else: ?>
+            <!-- Out of Stock -->
+            <div class="pt-4 border-t border-border-light space-y-4">
+                <div class="flex items-center gap-3 bg-gray-100 border border-border-light rounded-xl px-5 py-4">
+                    <span class="material-symbols-outlined text-2xl text-gray-500">production_quantity_limits</span>
+                    <div>
+                        <p class="font-black uppercase text-gray-700">Out of Stock</p>
+                        <p class="text-xs text-text-muted">This item is temporarily unavailable for ordering.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <?php if ($already_subscribed): ?>
+                    <button disabled class="flex-1 h-11 bg-gray-800 text-white font-black uppercase rounded-full flex items-center justify-center gap-2 text-sm opacity-70 cursor-default">
+                        <span class="material-symbols-outlined text-base">mark_email_read</span>We'll notify you
+                    </button>
+                    <?php else: ?>
+                    <button onclick="notifyStock(<?php echo $product['id']; ?>, this)"
+                        class="flex-1 h-11 bg-gray-800 text-white font-black uppercase rounded-full hover:bg-primary hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm">
+                        <span class="material-symbols-outlined text-base">notifications</span>Notify Me When Available
+                    </button>
+                    <?php endif; ?>
+                    <a href="wholesale/" class="flex-1 h-11 border-2 border-primary text-primary font-black uppercase rounded-full hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 text-sm">
+                        <span class="material-symbols-outlined text-base">request_quote</span>Request via Wholesale
+                    </a>
+                </div>
+                <?php if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'user'): ?>
+                <p class="text-xs text-text-muted"><a href="login?redirect=product%3Fid%3D<?php echo $product['id']; ?>" class="text-primary font-bold hover:underline">Sign in</a> to get an email the moment it's back in stock.</p>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
 
             <!-- Meta -->
             <div class="bg-surface-dark rounded-xl p-4 space-y-2 text-sm">

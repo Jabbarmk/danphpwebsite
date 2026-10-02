@@ -7,8 +7,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if (isset($_POST['action'])) {
         $p_id = intval($_POST['product_id']);
-        
+
         if ($_POST['action'] === 'add') {
+            // Out-of-stock products can't be ordered (the buttons are hidden,
+            // this is the server-side backstop)
+            require_once 'config.php';
+            require_once 'includes/functions.php';
+            $chk = $pdo->prepare("SELECT * FROM products WHERE id = ?");
+            $chk->execute([$p_id]);
+            $chk_product = $chk->fetch();
+            if (!$chk_product || !product_in_stock($chk_product)) {
+                header("Location: cart?oos=1");
+                exit;
+            }
             if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
             if (isset($_SESSION['cart'][$p_id])) {
                 $_SESSION['cart'][$p_id]++;
@@ -65,8 +76,15 @@ if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])) {
 }
 ?>
 
-<main class="max-w-[1920px] mx-auto px-6 py-12 min-h-screen">
+<main class="max-w-[1440px] mx-auto px-6 py-12 min-h-screen">
     <h1 class="text-3xl font-black uppercase tracking-tight text-primary mb-8">Your <span class="text-secondary">Cart</span></h1>
+
+    <?php if (isset($_GET['oos'])): ?>
+    <div class="bg-yellow-50 text-yellow-800 p-4 rounded-xl mb-6 border border-yellow-200 flex items-center gap-2 text-sm font-bold">
+        <span class="material-symbols-outlined text-base">production_quantity_limits</span>
+        That product is currently out of stock and can't be added to the cart. You can still request it via the <a href="wholesale/" class="underline hover:text-primary">Wholesale page</a>.
+    </div>
+    <?php endif; ?>
 
     <?php if (empty($cart_items)): ?>
         <div class="text-center py-20 bg-surface-light rounded-xl border border-dashed border-border-light">

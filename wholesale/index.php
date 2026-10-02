@@ -102,7 +102,7 @@ try {
 $quote_list = $_SESSION['quote_list'] ?? [];
 ?>
 
-<main class="max-w-[1920px] mx-auto px-6 py-6 min-h-screen">
+<main class="max-w-[1440px] mx-auto px-6 py-6 min-h-screen">
     <!-- Breadcrumbs -->
     <div class="flex items-center gap-2 text-sm text-text-muted mb-6">
         <a class="hover:text-primary flex items-center gap-1 font-bold" href="./"><span class="material-symbols-outlined text-base">home</span>Home</a>
