@@ -17,42 +17,13 @@ if (!isset($_SESSION['user_id']) || empty($_SESSION['role']) || $_SESSION['role'
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Dan Trading</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Precompiled Tailwind - the white theme with orange accent is defined in
+         tailwind-build/tailwind.admin.config.js (dark-named tokens remapped to
+         light values). Rebuild with: npm run build (in tailwind-build/) -->
+    <link rel="stylesheet" href="assets/admin.css">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet" />
     <style>body { font-family: 'Manrope', sans-serif; }</style>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        /* White theme with orange accent. The dashboard pages were written
-                           against dark-theme token names (text-white, bg-surface-dark, ...),
-                           so the light look is produced by remapping those tokens here in
-                           one place instead of editing every page. */
-                        "primary": "#ea580c",
-                        "background-dark": "#f5f6f8",  /* page background - near white */
-                        "surface-dark": "#ffffff",     /* cards / panels */
-                        "border-dark": "#e5e7eb",
-                        "white": "#1e293b",            /* text-white -> dark slate text */
-                        "slate": {
-                            300: "#334155",
-                            400: "#64748b",
-                            500: "#6b7280",
-                            600: "#94a3b8",
-                            700: "#e2e8f0",
-                            800: "#f1f5f9",
-                        },
-                        "green": { 400: "#15803d" },
-                        "red": { 400: "#dc2626" },
-                        "yellow": { 400: "#ca8a04" },
-                        "blue": { 400: "#2563eb" },
-                    }
-                }
-            }
-        }
-    </script>
 </head>
 <body class="bg-background-dark text-white min-h-screen flex">
 

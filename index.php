@@ -313,7 +313,7 @@ $slideCount = count($slides);
                         <img class="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110 cursor-pointer"
                              onclick="openQuickView(<?php echo $product['id']; ?>)"
                              src="<?php echo $product['image']; ?>"
-                             alt="<?php echo htmlspecialchars($product['name']); ?>"/>
+                             alt="<?php echo htmlspecialchars($product['name']); ?>" loading="lazy" decoding="async"/>
                         <?php if (!$fp_in_stock): ?>
                         <span class="absolute top-4 left-4 rounded-full bg-gray-800 px-3 py-1 text-[10px] font-black uppercase text-white tracking-widest shadow-sm">Out of Stock</span>
                         <?php elseif ($product['sale_price']): ?>
@@ -416,7 +416,7 @@ try {
                     <?php endif; ?>
                     <div class="relative aspect-square overflow-hidden bg-background-light p-4 cursor-pointer" onclick="openQuickView(<?php echo $op['id']; ?>)">
                         <img class="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110"
-                             src="<?php echo $op['image']; ?>" alt="<?php echo htmlspecialchars($op['name']); ?>"/>
+                             src="<?php echo $op['image']; ?>" alt="<?php echo htmlspecialchars($op['name']); ?>" loading="lazy" decoding="async"/>
                     </div>
                     <div class="p-5 flex flex-col flex-1">
                         <p class="text-[10px] font-bold uppercase tracking-widest text-secondary mb-1"><?php echo htmlspecialchars($op['cat_name'] ?? ''); ?></p>

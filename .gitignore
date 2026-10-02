@@ -23,3 +23,6 @@ Thumbs.db
 *.swp
 update_db_theme.php
 backups/
+tailwind-build/node_modules/
+tailwind-build/package-lock.json
+uploads_originals/

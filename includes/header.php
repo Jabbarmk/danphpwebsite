@@ -31,41 +31,14 @@ $container_max = $is_home ? 'max-w-[1920px]' : 'max-w-[1440px]';
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <?php if ($is_wholesale): ?><base href="../"><?php endif; ?>
     <title><?php echo isset($page_title) ? $page_title . ' | ' : ''; ?>Dan Trading</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Precompiled Tailwind (see tailwind-build/README) - replaces the slow
+         runtime Play CDN. Rebuild with: npm run build (in tailwind-build/) -->
+    <link rel="stylesheet" href="assets/css/site.css"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#c2410c", /* Flame Orange-Red */
-                        "secondary": "#f97316", /* Bright Orange */
-                        "accent": "#92400e", /* Dark Amber */
-                        "background-light": "#fdfbf7", /* Cream White */
-                        "background-dark": "#c2410c", /* Fallback */
-                        "surface-light": "#ffffff",
-                        "surface-dark": "#f3f4f6", /* Light Gray */
-                        "border-light": "#e5e7eb",
-                        "text-main": "#1f2937",
-                        "text-muted": "#6b7280",
-                    },
-                    fontFamily: {
-                        "display": ["Manrope", "sans-serif"]
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                },
-            },
-        }
-    </script>
+    <!-- Theme colors now live in tailwind-build/tailwind.site.config.js -->
     <style>
         body {
             font-family: 'Manrope', sans-serif;
